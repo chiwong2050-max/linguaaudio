@@ -1,6 +1,7 @@
 import sql from '@/app/api/utils/sql';
 
-export async function GET(request: Request, { searchParams }: { searchParams: URLSearchParams }) {
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
   const q = searchParams.get('q') || '';
   const country = searchParams.get('country') || '';
   const genre = searchParams.get('genre') || '';

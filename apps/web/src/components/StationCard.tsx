@@ -106,7 +106,7 @@ export function StationCardView({ station }: { station: StationCard }) {
   );
 }
 
-export default function SearchBox() {
+export function SearchBox() {
   const [q, setQ] = useState('');
   const [listening, setListening] = useState(false);
 
@@ -164,3 +164,7 @@ export default function SearchBox() {
     </form>
   );
 }
+
+// Default export kept so existing `import SearchBox from '@/components/StationCard'`
+// call sites (HomeClient, genre/language/radio pages) keep working.
+export default SearchBox;

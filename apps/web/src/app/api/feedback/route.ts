@@ -1,5 +1,5 @@
 import sql from '@/app/api/utils/sql';
-import { getDeviceId } from '../utils/identity';
+import { getIdentity } from '../utils/identity';
 
 // Simple in-memory rate limit: max 5 messages per device per hour
 const rateMap = new Map<string, number[]>();
@@ -22,10 +22,11 @@ export async function POST(request: Request) {
       return Response.json({ error: 'Message required' }, { status: 400 });
     }
 
-    // Rate limit per visitor (device id or IP)
-    const deviceId = request.headers.get('x-device-id') || 'anonymous';
+    // Rate limit per visitor (signed-in user, else device id)
+    const { userId, deviceId } = await getIdentity(request);
+    const rateKey = userId || deviceId || 'anonymous';
     const now = Date.now();
-    const hits = (rateMap.get(deviceId) || []).filter((t) => now - t < RATE_WINDOW_MS);
+    const hits = (rateMap.get(rateKey) || []).filter((t) => now - t < RATE_WINDOW_MS);
     if (hits.length >= RATE_LIMIT) {
       return Response.json(
         { error: 'Too many messages. Please try again later.' },
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
       );
     }
     hits.push(now);
-    rateMap.set(deviceId, hits);
+    rateMap.set(rateKey, hits);
 
     await sql`INSERT INTO feedback (page, message, contact, type)
       VALUES (${String(body.page || '').slice(0, 300)}, ${message}, ${String(body.contact || '').slice(0, 200)}, ${body.type === 'idea' ? 'idea' : 'problem'})`;

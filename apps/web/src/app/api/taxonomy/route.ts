@@ -38,7 +38,11 @@ export async function GET(request: Request) {
   for (const r of rows) {
     const continent = continentForCountryCode(r.code);
     if (!grouped[continent]) grouped[continent] = [];
-    grouped[continent].push(r);
+    grouped[continent].push({
+      code: r.code,
+      name: r.name,
+      station_count: r.station_count,
+    });
   }
   const continents = Object.entries(grouped)
     .map(([name, countries]) => ({

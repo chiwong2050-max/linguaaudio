@@ -221,7 +221,7 @@ export default function SearchPage() {
                   {suggestions.data?.genres?.map((g: Taxon) => (
                     <Link
                       key={g.tag}
-                      href={`/genre/${encodeURIComponent(g.tag)}`}
+                      href={`/genre/${encodeURIComponent(g.tag || g.name)}`}
                       className={`px-3 py-1.5 rounded-full text-sm ${chipColor(g.tag || g.name)}`}
                     >
                       {g.tag || g.name}

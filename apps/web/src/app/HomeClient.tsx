@@ -103,7 +103,7 @@ export default function HomeClient() {
           {countries.data?.items?.slice(0, 24).map((c) => (
             <Link
               key={c.code}
-              href={`/radio/${c.code.toLowerCase()}`}
+              href={`/radio/${(c.code || '').toLowerCase()}`}
               className={`px-3 py-1.5 rounded-full text-sm ${chipColor(c.name)}`}
             >
               {c.name} <span className="opacity-60">{c.station_count}</span>
@@ -121,8 +121,8 @@ export default function HomeClient() {
           {genres.data?.items?.slice(0, 18).map((g) => (
             <Link
               key={g.tag}
-              href={`/genre/${encodeURIComponent(g.tag)}`}
-              className={`px-3 py-1.5 rounded-full text-sm ${chipColor(g.tag)}`}
+              href={`/genre/${encodeURIComponent(g.tag || g.name)}`}
+              className={`px-3 py-1.5 rounded-full text-sm ${chipColor(g.tag || g.name)}`}
             >
               {g.tag} <span className="opacity-60">{g.station_count}</span>
             </Link>

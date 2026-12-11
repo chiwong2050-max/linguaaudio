@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import './global.css';
-import Providers from './providers';
+import { Providers } from './providers';
 import SiteHeader from '@/components/SiteHeader';
 import BottomPlayer from '@/components/BottomPlayer';
 import FeedbackForm from '@/components/FeedbackForm';

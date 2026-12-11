@@ -12,7 +12,9 @@ export async function GET(request: Request) {
     WHERE ${owner}
     ORDER BY rp.station_id, rp.played_at DESC`;
   // Re-sort newest first after dedupe
-  rows.sort((a: any, b: any) => new Date(b.played_at) - new Date(a.played_at));
+  rows.sort(
+    (a: any, b: any) => new Date(b.played_at).getTime() - new Date(a.played_at).getTime()
+  );
   return Response.json({ stations: rows.slice(0, 50) });
 }
 

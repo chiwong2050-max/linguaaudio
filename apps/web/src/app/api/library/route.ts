@@ -41,7 +41,10 @@ export async function GET(request: Request) {
       FROM recent_plays rp JOIN stations s ON s.id = rp.station_id
       WHERE ${recentOwner}
       ORDER BY rp.station_id, rp.played_at DESC`;
-    stations.sort((a: any, b: any) => new Date(b.played_at) - new Date(a.played_at));
+    stations.sort(
+      (a: any, b: any) =>
+        new Date(b.played_at).getTime() - new Date(a.played_at).getTime()
+    );
     return Response.json({
       stations: stations.slice(offset, offset + PER_PAGE),
       total: count[0]?.c || 0,

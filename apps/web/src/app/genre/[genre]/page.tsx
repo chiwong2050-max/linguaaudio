@@ -98,7 +98,7 @@ export default async function GenrePage({ params }: { params: Promise<{ genre: s
           ? `${working.toLocaleString()} working stations playing ${tag}${countryList ? `, especially in ${countryList}` : ''}. Pick one and listen free.`
           : 'Stations for this genre are being gathered. Check back soon.'}
       </p>
-      <GenreBrowser tag={tag} />
+      <GenreBrowser genre={tag} />
     </div>
   );
 }

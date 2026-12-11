@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import BrowseClient from './BrowseClient';
 
@@ -21,5 +22,11 @@ export async function generateMetadata({
 }
 
 export default function BrowsePage() {
-  return <BrowseClient />;
+  // BrowseClient reads the query string with useSearchParams, so it needs a
+  // Suspense boundary for the static prerender (Next.js CSR bailout).
+  return (
+    <Suspense fallback={null}>
+      <BrowseClient />
+    </Suspense>
+  );
 }

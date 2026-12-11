@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { getSafeCallbackUrl } from './safe-callback-url';
 
 const origin = 'https://habits.example.com';
@@ -9,7 +10,7 @@ describe('getSafeCallbackUrl', () => {
     ['/api/auth/expo-web-success', '/api/auth/expo-web-success'],
     ['dashboard', '/dashboard'],
     [`${origin}/settings`, '/settings'],
-  ])('keeps %s on this app as %s', (callbackUrl, expected) => {
+  ])('keeps %s on this app as %s', (callbackUrl: string, expected: string) => {
     expect(getSafeCallbackUrl({ callbackUrl, origin })).toBe(expected);
   });
 
@@ -26,7 +27,7 @@ describe('getSafeCallbackUrl', () => {
     '/\n/evil.example/phish',
     'http://habits.example.com/insecure',
     'https://habits.example.com.evil.example/',
-  ])('sends %j to / instead', (callbackUrl) => {
+  ])('sends %j to / instead', (callbackUrl: string) => {
     expect(getSafeCallbackUrl({ callbackUrl, origin })).toBe('/');
   });
 
