@@ -1,0 +1,100 @@
+import sql from '@/app/api/utils/sql';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import CountryBrowser from './CountryBrowser';
+import { SITE_NAME, urlFor, alternatesFor } from '@/lib/site';
+
+export const revalidate = 3600;
+
+async function getCountry(code: string) {
+  const rows =
+    await sql`SELECT code, name, station_count FROM countries WHERE code = ${code} LIMIT 1`;
+  return rows[0] || null;
+}
+
+async function getTopGenres(code: string) {
+  return sql`
+    SELECT tag, COUNT(*)::int AS count FROM stations
+    WHERE countrycode = ${code} AND is_broken = false AND COALESCE(tags, '') <> ''
+    GROUP BY tag ORDER BY count DESC LIMIT 5`;
+}
+
+async function getWorkingCount(code: string) {
+  const rows =
+    await sql`SELECT COUNT(*)::int AS c FROM stations WHERE countrycode = ${code} AND is_broken = false`;
+  return rows[0]?.c || 0;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ country: string }>;
+}): Promise<Metadata> {
+  const { country } = await params;
+  const c = await getCountry(country.toUpperCase());
+  if (!c) return { title: 'Country not found' };
+  const working = await getWorkingCount(c.code);
+  const indexable = working >= 3;
+  const title = `Radio stations in ${c.name} — ${SITE_NAME}`.slice(0, 60);
+  const description =
+    `Listen to ${working.toLocaleString()} live radio stations from ${c.name}. Free, family-friendly streaming.`.slice(
+      0,
+      155
+    );
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: urlFor(`/radio/${c.code.toLowerCase()}`),
+      languages: alternatesFor(`/radio/${c.code.toLowerCase()}`),
+    },
+    robots: indexable ? undefined : { index: false, follow: true },
+    openGraph: {
+      title,
+      description,
+      url: urlFor(`/radio/${c.code.toLowerCase()}`),
+      type: 'website',
+    },
+    twitter: { card: 'summary', title, description },
+  };
+}
+
+export default async function CountryPage({ params }: { params: Promise<{ country: string }> }) {
+  const { country } = await params;
+  const code = country.toUpperCase();
+  const c = await getCountry(code);
+  if (!c) notFound();
+
+  const [genres, working] = await Promise.all([getTopGenres(c.code), getWorkingCount(c.code)]);
+  const indexable = working >= 3;
+  const genreList = genres.map((g: any) => g.tag).join(', ');
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `Radio stations in ${c.name}`,
+    numberOfItems: working,
+    itemListElement: genres.slice(0, 5).map((g: any, i: number) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: g.tag,
+      url: urlFor(`/genre/${encodeURIComponent(g.tag)}`),
+    })),
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-6 space-y-5">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <h1 className="text-2xl font-bold">Radio stations in {c.name}</h1>
+      <p className="text-gray-600 dark:text-gray-400">
+        {indexable
+          ? `${working.toLocaleString()} working stations${genreList ? `, with strong coverage of ${genreList}` : ''}. Pick one and listen free.`
+          : 'Stations from this country are being gathered. Check back soon.'}
+      </p>
+      <CountryBrowser code={c.code} name={c.name} />
+    </div>
+  );
+}

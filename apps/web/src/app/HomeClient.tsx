@@ -1,0 +1,193 @@
+'use client';
+
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import SearchBox, { StationCardView, chipColor } from '@/components/StationCard';
+import { useLocale } from '@/components/LocaleContext';
+import { BookOpen, Mic, Heart } from 'lucide-react';
+
+type Taxon = { code?: string; name: string; tag?: string; station_count: number };
+
+export default function HomeClient() {
+  const { locale, t } = useLocale();
+
+  const featured = useQuery<{ stations: any[] }>({
+    queryKey: ['featured'],
+    queryFn: async () => {
+      const res = await fetch('/api/featured');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    },
+  });
+
+  // Stations broadcasting in the visitor's interface language
+  const inLang = useQuery<{ stations: any[] }>({
+    queryKey: ['stations-in-language', locale],
+    queryFn: async () => {
+      const res = await fetch(`/api/stations?language=${encodeURIComponent(locale)}&sort=popular`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    },
+  });
+
+  const countries = useQuery<{ items: Taxon[] }>({
+    queryKey: ['countries'],
+    queryFn: async () => {
+      const res = await fetch('/api/taxonomy?type=countries');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    },
+  });
+
+  const genres = useQuery<{ items: Taxon[] }>({
+    queryKey: ['genres'],
+    queryFn: async () => {
+      const res = await fetch('/api/taxonomy?type=genres');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    },
+  });
+
+  const languages = useQuery<{ items: Taxon[] }>({
+    queryKey: ['languages'],
+    queryFn: async () => {
+      const res = await fetch('/api/taxonomy?type=languages');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    },
+  });
+
+  const total = countries.data?.items?.reduce((a, c) => a + c.station_count, 0) || 0;
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-6 space-y-10">
+      <section className="space-y-4">
+        <h1 className="text-2xl sm:text-3xl font-bold">Listen to the world, free</h1>
+        <p className="text-gray-600 dark:text-gray-400">
+          Live radio, public-domain stories and podcasts. Family-friendly and easy to use.
+          {total > 0 ? ` ${total.toLocaleString()} stations listed.` : ''}
+        </p>
+        <SearchBox />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Start listening</h2>
+        {featured.isLoading && <p className="text-gray-500">Loading stations…</p>}
+        {featured.data?.stations?.length === 0 && (
+          <p className="text-gray-500">
+            No stations yet — they will appear after the first import.
+          </p>
+        )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {featured.data?.stations?.map((s) => (
+            <StationCardView key={s.id} station={s} />
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">{t('home.inYourLanguage')}</h2>
+        {inLang.data?.stations?.length === 0 && (
+          <p className="text-gray-500 text-sm">No stations found in your language yet.</p>
+        )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {inLang.data?.stations?.slice(0, 4).map((s: any) => (
+            <StationCardView key={s.id} station={s} />
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Browse by country</h2>
+        <div className="flex flex-wrap gap-2">
+          {countries.data?.items?.slice(0, 24).map((c) => (
+            <Link
+              key={c.code}
+              href={`/radio/${c.code.toLowerCase()}`}
+              className={`px-3 py-1.5 rounded-full text-sm ${chipColor(c.name)}`}
+            >
+              {c.name} <span className="opacity-60">{c.station_count}</span>
+            </Link>
+          ))}
+        </div>
+        <Link href="/radio" className="text-sm underline text-indigo-600 dark:text-indigo-400">
+          All countries and continents
+        </Link>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Browse by genre</h2>
+        <div className="flex flex-wrap gap-2">
+          {genres.data?.items?.slice(0, 18).map((g) => (
+            <Link
+              key={g.tag}
+              href={`/genre/${encodeURIComponent(g.tag)}`}
+              className={`px-3 py-1.5 rounded-full text-sm ${chipColor(g.tag)}`}
+            >
+              {g.tag} <span className="opacity-60">{g.station_count}</span>
+            </Link>
+          ))}
+        </div>
+        <Link href="/genre" className="text-sm underline text-indigo-600 dark:text-indigo-400">
+          All genres
+        </Link>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Browse by language</h2>
+        <div className="flex flex-wrap gap-2">
+          {languages.data?.items?.slice(0, 18).map((l) => (
+            <Link
+              key={l.name}
+              href={`/language/${encodeURIComponent(l.name.toLowerCase().replace(/\s+/g, '-'))}`}
+              className={`px-3 py-1.5 rounded-full text-sm ${chipColor(l.name)}`}
+            >
+              {l.name} <span className="opacity-60">{l.station_count}</span>
+            </Link>
+          ))}
+        </div>
+        <Link href="/language" className="text-sm underline text-indigo-600 dark:text-indigo-400">
+          All languages
+        </Link>
+      </section>
+
+      <section className="grid sm:grid-cols-2 gap-4">
+        <Link
+          href="/stories"
+          className="border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:bg-gray-50 dark:hover:bg-gray-900"
+        >
+          <BookOpen className="text-indigo-600 dark:text-indigo-400 mb-2" aria-hidden />
+          <h2 className="font-semibold text-lg">Stories to listen to</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Free public-domain audiobooks from LibriVox, read by volunteers.
+          </p>
+        </Link>
+        <Link
+          href="/podcasts"
+          className="border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:bg-gray-50 dark:hover:bg-gray-900"
+        >
+          <Mic className="text-indigo-600 dark:text-indigo-400 mb-2" aria-hidden />
+          <h2 className="font-semibold text-lg">Podcasts</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Shows from open public feeds, with full source credit.
+          </p>
+        </Link>
+      </section>
+
+      <section className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 p-5">
+        <h2 className="font-semibold text-lg flex items-center gap-2">
+          <Heart size={18} className="text-amber-600" aria-hidden /> Kindness corner
+        </h2>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          Short kind reflections and calm listening, gathered in one gentle place.
+        </p>
+        <Link
+          href="/kindness"
+          className="text-sm underline text-indigo-600 dark:text-indigo-400 mt-2 inline-block"
+        >
+          Visit the Kindness corner
+        </Link>
+      </section>
+    </div>
+  );
+}

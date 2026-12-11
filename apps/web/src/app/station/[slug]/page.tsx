@@ -1,0 +1,44 @@
+import sql from '@/app/api/utils/sql';
+import type { Metadata } from 'next';
+import StationClient from './StationClient';
+import { SITE_NAME, urlFor } from '@/lib/site';
+
+export const revalidate = 300;
+
+async function getStation(slug: string) {
+  const rows =
+    await sql`SELECT name, slug, country, countrycode, favicon, is_broken FROM stations WHERE slug = ${slug} LIMIT 1`;
+  return rows[0] || null;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const s = await getStation(slug);
+  if (!s) return { title: 'Station not found' };
+  const title = `${s.name} live — ${SITE_NAME}`.slice(0, 60);
+  const description =
+    `Listen to ${s.name} live${s.country ? ` from ${s.country}` : ''}. Free streaming on ${SITE_NAME}.`.slice(
+      0,
+      155
+    );
+  return {
+    title,
+    description,
+    alternates: { canonical: urlFor(`/station/${s.slug}`) },
+    // Broken stations are noindex and excluded from the sitemap
+    robots: s.is_broken ? { index: false, follow: true } : undefined,
+    openGraph: { title, description, url: urlFor(`/station/${s.slug}`), type: 'website' },
+    twitter: { card: 'summary', title, description },
+  };
+}
+
+export default async function StationPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const s = await getStation(slug);
+  if (!s) return <div className="max-w-3xl mx-auto px-4 py-6">Station not found.</div>;
+  return <StationClient slug={slug} />;
+}
