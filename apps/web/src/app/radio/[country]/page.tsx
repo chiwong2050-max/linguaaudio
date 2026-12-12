@@ -14,8 +14,12 @@ async function getCountry(code: string) {
 
 async function getTopGenres(code: string) {
   return sql`
-    SELECT tag, COUNT(*)::int AS count FROM stations
-    WHERE countrycode = ${code} AND is_broken = false AND COALESCE(tags, '') <> ''
+    SELECT tag, COUNT(*)::int AS count FROM (
+      SELECT LOWER(TRIM(unnest(string_to_array(tags, ',')))) AS tag
+      FROM stations
+      WHERE countrycode = ${code} AND is_broken = false AND COALESCE(tags, '') <> ''
+    ) t
+    WHERE tag <> ''
     GROUP BY tag ORDER BY count DESC LIMIT 5`;
 }
 

@@ -23,6 +23,19 @@ function isFamilyFriendly(title: string, genres: string[]): boolean {
 }
 
 export async function POST(request: Request) {
+  const url = new URL(request.url);
+  const header = request.headers.get('authorization') || '';
+  const bearer = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const token = bearer || url.searchParams.get('token') || '';
+  const secret = process.env.CRON_SECRET || '';
+
+  if (!secret) {
+    return Response.json({ error: 'CRON_SECRET is not configured' }, { status: 500 });
+  }
+  if (token !== secret) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   const body = await request.json().catch(() => ({}));
   const limit = Math.min(Number(body.limit) || 40, 100);
   const language = body.language ? String(body.language) : '';

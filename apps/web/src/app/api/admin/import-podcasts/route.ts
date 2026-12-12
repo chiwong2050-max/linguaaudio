@@ -42,6 +42,19 @@ function durationToSeconds(d: string | null): number | null {
 }
 
 export async function POST(request: Request) {
+  const url = new URL(request.url);
+  const header = request.headers.get('authorization') || '';
+  const bearer = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const token = bearer || url.searchParams.get('token') || '';
+  const secret = process.env.CRON_SECRET || '';
+
+  if (!secret) {
+    return Response.json({ error: 'CRON_SECRET is not configured' }, { status: 500 });
+  }
+  if (token !== secret) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   const body = await request.json().catch(() => ({}));
   const feedUrl = String(body.feedUrl || '').trim();
   const term = body.term ? String(body.term) : '';
