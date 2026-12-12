@@ -21,17 +21,93 @@ const MISSING_DATABASE_URL =
   'DATABASE_URL is not set. See "Database" in MIGRATION.md for how to set up a database.';
 
 /**
+ * One piece of a query: either literal SQL text or a value to bind. A nested
+ * sql`...` fragment is just a value here; it is flattened while the query is
+ * serialised, so a fragment is never bound as a single parameter.
+ */
+type Segment = { kind: 'text'; value: string } | { kind: 'param'; value: unknown };
+
+/** Splits a tagged template into text/param segments. */
+function templateSegments(strings: TemplateStringsArray, values: unknown[]): Segment[] {
+  const segments: Segment[] = [];
+  for (let index = 0; index < values.length; index += 1) {
+    const text = strings[index];
+    if (text) segments.push({ kind: 'text', value: text });
+    segments.push({ kind: 'param', value: values[index] });
+  }
+  const tail = strings[values.length];
+  if (tail) segments.push({ kind: 'text', value: tail });
+  return segments;
+}
+
+/**
+ * Splits pre-numbered text ($1, $2, ...) and its parameter array into segments,
+ * for the sql(text, params) form. The placeholder order defines the params.
+ */
+function textSegments(text: string, params: unknown[]): Segment[] {
+  const segments: Segment[] = [];
+  const placeholder = /\$(\d+)/g;
+  let last = 0;
+  let match: RegExpExecArray | null;
+  while ((match = placeholder.exec(text)) !== null) {
+    if (match.index > last) {
+      segments.push({ kind: 'text', value: text.slice(last, match.index) });
+    }
+    segments.push({ kind: 'param', value: params[Number(match[1]) - 1] });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) segments.push({ kind: 'text', value: text.slice(last) });
+  return segments;
+}
+
+function toSegments(textOrStrings: string | TemplateStringsArray, values: unknown[]): Segment[] {
+  if (typeof textOrStrings === 'string') {
+    const params = values[0];
+    return textSegments(textOrStrings, Array.isArray(params) ? params : []);
+  }
+  return templateSegments(textOrStrings, values);
+}
+
+/**
+ * Serialises segments to SQL text with $1, $2, ... placeholders, flattening any
+ * nested sql`...` fragment into the same numbering as the outer query.
+ */
+function serialise(segments: Segment[], params: unknown[]): string {
+  let text = '';
+  for (const segment of segments) {
+    if (segment.kind === 'text') {
+      text += segment.value;
+      continue;
+    }
+    if (segment.value instanceof PendingQuery) {
+      text += serialise(segment.value.segments, params);
+    } else {
+      params.push(segment.value);
+      text += '$' + params.length;
+    }
+  }
+  return text;
+}
+
+/**
  * A query that runs when awaited, like the Neon driver's queries, so it can
  * also be collected into sql.transaction([...]) without running first.
  */
 class PendingQuery implements PromiseLike<Row[]> {
   private result: Promise<Row[]> | null = null;
+  readonly segments: Segment[];
+  readonly text: string;
+  readonly params: unknown[];
 
   constructor(
-    readonly text: string,
-    readonly params: unknown[],
+    segments: Segment[],
     private readonly execute: (text: string, params: unknown[]) => Promise<Row[]>
-  ) {}
+  ) {
+    this.segments = segments;
+    const params: unknown[] = [];
+    this.text = serialise(segments, params);
+    this.params = params;
+  }
 
   private run() {
     this.result ??= this.execute(this.text, this.params);
@@ -52,18 +128,6 @@ class PendingQuery implements PromiseLike<Row[]> {
   finally(onFinally?: (() => void) | null) {
     return this.run().finally(onFinally);
   }
-}
-
-function toQuery(textOrStrings: string | TemplateStringsArray, values: unknown[]): QueryText {
-  if (typeof textOrStrings === 'string') {
-    const params = values[0];
-    return { text: textOrStrings, params: Array.isArray(params) ? params : [] };
-  }
-  let text = textOrStrings[0] ?? '';
-  values.forEach((_value, index) => {
-    text += '$' + (index + 1) + (textOrStrings[index + 1] ?? '');
-  });
-  return { text, params: values };
 }
 
 function beginStatement({ isolationLevel, readOnly, deferrable }: TransactionOptions) {
@@ -141,10 +205,8 @@ function createExecutor(connectionString: string | undefined): Executor {
 }
 
 function createQueryBuilder(execute: (text: string, params: unknown[]) => Promise<Row[]>) {
-  return (textOrStrings: string | TemplateStringsArray, ...values: unknown[]) => {
-    const { text, params } = toQuery(textOrStrings, values);
-    return new PendingQuery(text, params, execute);
-  };
+  return (textOrStrings: string | TemplateStringsArray, ...values: unknown[]) =>
+    new PendingQuery(toSegments(textOrStrings, values), execute);
 }
 
 const runOnlyInTransaction = () =>
