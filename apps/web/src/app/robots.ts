@@ -9,6 +9,6 @@ export default function robots() {
         disallow: ['/admin', '/account', '/api/', '/search', '/shared/'],
       },
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/cards/sitemap.xml`],
   };
 }
