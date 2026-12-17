@@ -1,3 +1,13 @@
+import type { Metadata } from 'next';
+import { urlFor } from '@/lib/site';
+
+export const metadata: Metadata = {
+  title: { absolute: 'Data sources and credits - Lingua Audio' },
+  description:
+    'Where Lingua Audio audio comes from: the Radio Browser community database, LibriVox public-domain audiobooks and the Apple iTunes podcast directory, each credited to its original source.',
+  alternates: { canonical: urlFor('/credits') },
+};
+
 export default function CreditsPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-4">

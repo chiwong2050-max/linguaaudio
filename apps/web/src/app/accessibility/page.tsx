@@ -1,3 +1,13 @@
+import type { Metadata } from 'next';
+import { urlFor } from '@/lib/site';
+
+export const metadata: Metadata = {
+  title: { absolute: 'Accessibility - Lingua Audio' },
+  description:
+    'How Lingua Audio works with keyboards, screen readers, high contrast and reduced motion, and how to report an accessibility barrier.',
+  alternates: { canonical: urlFor('/accessibility') },
+};
+
 export default function AccessibilityPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">

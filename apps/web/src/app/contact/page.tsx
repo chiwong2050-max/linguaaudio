@@ -1,8 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import type { Metadata } from 'next';
-import { SITE_NAME } from '@/lib/site';
 
 export default function ContactPage() {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
