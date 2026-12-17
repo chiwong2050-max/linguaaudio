@@ -117,6 +117,20 @@ CREATE TABLE IF NOT EXISTS story_chapters (
   duration_seconds INTEGER
 );
 
+-- Full public-domain text of a story, one row per chapter (or chapter_number 0
+-- for a single whole-book text). Filled separately from Project Gutenberg,
+-- Wikisource or machine transcripts. See docs/STORY-TEXTS.md.
+CREATE TABLE IF NOT EXISTS story_texts (
+  id SERIAL PRIMARY KEY,
+  story_id INTEGER REFERENCES stories(id) ON DELETE CASCADE,
+  chapter_number INTEGER DEFAULT 0,
+  lang TEXT NOT NULL DEFAULT 'en',
+  text TEXT NOT NULL,
+  source TEXT,
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (story_id, chapter_number, lang)
+);
+
 -- ===== Podcasts =====
 CREATE TABLE IF NOT EXISTS podcasts (
   id SERIAL PRIMARY KEY,
@@ -264,6 +278,7 @@ CREATE INDEX IF NOT EXISTS idx_podcasts_cat ON podcasts (category) WHERE explici
 CREATE INDEX IF NOT EXISTS idx_podcasts_created ON podcasts (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_podcast_episodes_podcast ON podcast_episodes (podcast_id, published_at DESC);
 CREATE INDEX IF NOT EXISTS idx_story_chapters_story ON story_chapters (story_id, chapter_number);
+CREATE INDEX IF NOT EXISTS idx_story_texts_story ON story_texts (story_id, chapter_number);
 CREATE INDEX IF NOT EXISTS idx_favourites_device ON favourites (device_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_favourites_user ON favourites (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_recent_plays_device ON recent_plays (device_id, played_at DESC);
