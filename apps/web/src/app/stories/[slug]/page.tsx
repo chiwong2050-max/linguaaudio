@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ExternalLink } from 'lucide-react';
 import StoryClient, { type StoryChapter } from './StoryClient';
-import { SITE_NAME, urlFor, alternatesFor } from '@/lib/site';
+import { SITE_NAME, SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
 import { storyLangCode, isStoryTextRtl, storyParagraphs } from '@/lib/story-text';
 
 export const revalidate = 3600;
@@ -80,13 +80,14 @@ export async function generateMetadata({
     story.description ||
     `Listen to ${story.title}${story.author ? ` by ${story.author}` : ''}, a free public-domain audiobook from LibriVox, on ${SITE_NAME}.`
   ).slice(0, 155);
+  const image = story.image_url || SITE_IMAGE_URL;
 
   return {
     title: { absolute: title },
     description,
     alternates: { canonical, languages },
-    openGraph: { title, description, url: canonical, type: 'website' },
-    twitter: { card: 'summary', title, description },
+    openGraph: { title, description, url: canonical, type: 'website', images: [image] },
+    twitter: { card: 'summary', title, description, images: [image] },
   };
 }
 

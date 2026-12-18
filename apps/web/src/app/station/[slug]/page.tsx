@@ -1,7 +1,7 @@
 import sql from '@/app/api/utils/sql';
 import type { Metadata } from 'next';
 import StationClient from './StationClient';
-import { SITE_NAME, urlFor } from '@/lib/site';
+import { SITE_NAME, SITE_IMAGE_URL, urlFor } from '@/lib/site';
 
 export const revalidate = 300;
 
@@ -31,8 +31,14 @@ export async function generateMetadata({
     alternates: { canonical: urlFor(`/station/${s.slug}`) },
     // Broken stations are noindex and excluded from the sitemap
     robots: s.is_broken ? { index: false, follow: true } : undefined,
-    openGraph: { title, description, url: urlFor(`/station/${s.slug}`), type: 'website' },
-    twitter: { card: 'summary', title, description },
+    openGraph: {
+      title,
+      description,
+      url: urlFor(`/station/${s.slug}`),
+      type: 'website',
+      images: [SITE_IMAGE_URL],
+    },
+    twitter: { card: 'summary', title, description, images: [SITE_IMAGE_URL] },
   };
 }
 

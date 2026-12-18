@@ -2,7 +2,7 @@ import sql from '@/app/api/utils/sql';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import CountryBrowser from './CountryBrowser';
-import { SITE_NAME, urlFor, alternatesFor } from '@/lib/site';
+import { SITE_NAME, SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
 
 export const revalidate = 3600;
 
@@ -58,8 +58,9 @@ export async function generateMetadata({
       description,
       url: urlFor(`/radio/${c.code.toLowerCase()}`),
       type: 'website',
+      images: [SITE_IMAGE_URL],
     },
-    twitter: { card: 'summary', title, description },
+    twitter: { card: 'summary', title, description, images: [SITE_IMAGE_URL] },
   };
 }
 

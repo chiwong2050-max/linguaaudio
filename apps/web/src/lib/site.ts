@@ -16,6 +16,9 @@ export function urlFor(path: string): string {
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
+/** Default share preview image (og:image / twitter:image) for pages without their own artwork. */
+export const SITE_IMAGE_URL = `${SITE_URL}/cards/view/20261218_linguaaudio-0071_stripes.webp`;
+
 /** Supported interface locales (must match lib/i18n.ts). */
 export const SITE_LOCALES = [
   'en',

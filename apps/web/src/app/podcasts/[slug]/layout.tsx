@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import sql from '@/app/api/utils/sql';
-import { SITE_NAME, urlFor, alternatesFor } from '@/lib/site';
+import { SITE_NAME, SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
 
 async function getPodcast(slug: string) {
   const rows =
-    await sql`SELECT title, slug, publisher, category, description FROM podcasts WHERE slug = ${slug} LIMIT 1`;
+    await sql`SELECT title, slug, publisher, category, description, artwork_url FROM podcasts WHERE slug = ${slug} LIMIT 1`;
   return rows[0] || null;
 }
 
@@ -37,13 +37,14 @@ export async function generateMetadata({
     p.description ||
     `Listen to episodes of ${p.title}${p.publisher ? ` by ${p.publisher}` : ''} on ${SITE_NAME}. Free, with full source credit.`
   ).slice(0, 155);
+  const image = p.artwork_url || SITE_IMAGE_URL;
 
   return {
     title: { absolute: title },
     description,
     alternates: { canonical, languages },
-    openGraph: { title, description, url: canonical, type: 'website' },
-    twitter: { card: 'summary', title, description },
+    openGraph: { title, description, url: canonical, type: 'website', images: [image] },
+    twitter: { card: 'summary', title, description, images: [image] },
   };
 }
 
