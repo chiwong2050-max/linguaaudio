@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import BrowseClient from './BrowseClient';
-import { urlFor, alternatesFor } from '@/lib/site';
+import { pageMetadata, alternatesFor } from '@/lib/site';
 
 const FILTER_PARAMS = ['q', 'country', 'genre', 'language', 'sort', 'page'];
 
@@ -19,10 +19,11 @@ export async function generateMetadata({
     const value = sp[key];
     return Array.isArray(value) ? value.length > 0 : Boolean(value);
   });
-  return {
-    alternates: { canonical: urlFor('/browse'), languages: alternatesFor('/browse') },
+  return pageMetadata({
+    path: '/browse',
+    languages: alternatesFor('/browse'),
     ...(filtered ? { robots: { index: false, follow: true } } : {}),
-  };
+  });
 }
 
 export default function BrowsePage() {

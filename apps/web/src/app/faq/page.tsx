@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { urlFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/faq',
   title: 'Frequently asked questions',
   description:
     'How Lingua Audio works: what it does, privacy, reporting problems, and how to reach the team. Short, honest answers.',
-  alternates: { canonical: urlFor('/faq') },
-};
+});
 
 const GROUPS: { heading: string; faqs: [string, string][] }[] = [
   {

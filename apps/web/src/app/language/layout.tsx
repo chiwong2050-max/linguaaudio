@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import { urlFor, alternatesFor } from '@/lib/site';
+import { pageMetadata, alternatesFor } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/language',
   title: 'Radio by language',
   description: 'Browse free live radio stations by broadcast language, with station counts.',
-  alternates: { canonical: urlFor('/language'), languages: alternatesFor('/language') },
-};
+  languages: alternatesFor('/language'),
+});
 
 export default function LanguageIndexLayout({ children }: { children: React.ReactNode }) {
   return children;

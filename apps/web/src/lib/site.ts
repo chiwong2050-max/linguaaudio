@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+
 /**
  * Single source of truth for the canonical site URL.
  * APP_URL wins (it is the public URL the app is served from); SITE_URL is the
@@ -42,4 +44,66 @@ export function alternatesFor(path: string): Record<string, string> {
   }
   out['x-default'] = urlFor(path);
   return out;
+}
+
+/** Fallback Open Graph copy for a page that does not set its own. */
+const DEFAULT_OG_TITLE = `${SITE_NAME} — free radio, stories and podcasts`;
+const DEFAULT_OG_DESCRIPTION =
+  'Live radio, public-domain stories and podcasts from around the world. Free and family-friendly.';
+
+/** Open Graph title for a page title: a plain string gets the site-name suffix. */
+function ogTitleFor(title: Metadata['title']): string | undefined {
+  if (typeof title === 'string') return `${title} — ${SITE_NAME}`;
+  if (title && typeof title === 'object' && 'absolute' in title) return title.absolute;
+  return undefined;
+}
+
+/**
+ * Build a page's whole metadata block in one place, so og:url, og:title,
+ * twitter:title and the matching descriptions always point at the page itself.
+ *
+ * Next.js shallow-merges metadata: a page that defines `openGraph` (or
+ * `twitter`) replaces the parent's whole object, so a page that sets its own
+ * canonical must also set these, or it inherits the homepage's values.
+ *
+ * `title` behaves exactly like the `title` metadata field — a plain string is
+ * templated with the site name by the root layout, `{ absolute }` is not.
+ */
+export function pageMetadata(opts: {
+  /** Path used for the canonical and og:url, e.g. '/about'. */
+  path: string;
+  title?: Metadata['title'];
+  description?: string;
+  /** Share image; defaults to SITE_IMAGE_URL. */
+  image?: string;
+  type?: 'website' | 'article';
+  /** hreflang alternates, usually alternatesFor(path). */
+  languages?: Record<string, string>;
+  robots?: Metadata['robots'];
+}): Metadata {
+  const url = urlFor(opts.path);
+  const image = opts.image ?? SITE_IMAGE_URL;
+  const ogTitle = ogTitleFor(opts.title) ?? DEFAULT_OG_TITLE;
+  const description = opts.description ?? DEFAULT_OG_DESCRIPTION;
+
+  return {
+    ...(opts.title !== undefined ? { title: opts.title } : {}),
+    ...(opts.description !== undefined ? { description: opts.description } : {}),
+    alternates: { canonical: url, ...(opts.languages ? { languages: opts.languages } : {}) },
+    ...(opts.robots !== undefined ? { robots: opts.robots } : {}),
+    openGraph: {
+      type: opts.type ?? 'website',
+      siteName: SITE_NAME,
+      url,
+      title: ogTitle,
+      description,
+      images: [image],
+    },
+    twitter: {
+      card: 'summary',
+      title: ogTitle,
+      description,
+      images: [image],
+    },
+  };
 }

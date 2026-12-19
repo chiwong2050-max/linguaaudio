@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SITE_NAME, urlFor } from '@/lib/site';
+import { SITE_NAME, pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/about',
   title: 'About',
   description:
     'What Lingua Audio is: free radio, public-domain stories and podcasts from around the world, family-friendly and accessible.',
-  alternates: { canonical: urlFor('/about') },
-};
+});
 
 export default function AboutPage() {
   return (

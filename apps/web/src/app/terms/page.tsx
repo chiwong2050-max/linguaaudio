@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { SITE_NAME, urlFor } from '@/lib/site';
+import { SITE_NAME, pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/terms',
   title: 'Terms of Use',
   description: `Simple terms for using ${SITE_NAME}: free to use, no warranty, content from third-party sources.`,
-  alternates: { canonical: urlFor('/terms') },
-};
+});
 
 export default function TermsPage() {
   return (

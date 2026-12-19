@@ -1,13 +1,13 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { urlFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
 /** Search result pages are noindex — they are infinite URL space with no fixed content. */
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/search',
   title: 'Search',
-  alternates: { canonical: urlFor('/search') },
   robots: { index: false, follow: true },
-};
+});
 
 export default function SearchLayout({ children }: { children: React.ReactNode }) {
   // The search page reads the query string with useSearchParams, so it needs a

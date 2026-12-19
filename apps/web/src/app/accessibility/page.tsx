@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { urlFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/accessibility',
   title: { absolute: 'Accessibility - Lingua Audio' },
   description:
     'How Lingua Audio works with keyboards, screen readers, high contrast and reduced motion, and how to report an accessibility barrier.',
-  alternates: { canonical: urlFor('/accessibility') },
-};
+});
 
 export default function AccessibilityPage() {
   return (

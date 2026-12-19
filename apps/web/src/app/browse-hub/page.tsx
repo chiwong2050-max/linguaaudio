@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import { SITE_NAME, urlFor } from '@/lib/site';
+import { SITE_NAME, pageMetadata } from '@/lib/site';
 import {
   Radio,
   BookOpen,
@@ -30,12 +30,12 @@ export async function generateMetadata({
     const value = sp[key];
     return Array.isArray(value) ? value.length > 0 : Boolean(value);
   });
-  return {
+  return pageMetadata({
+    path: '/browse-hub',
     title: 'Browse everything',
     description: `All the main sections of ${SITE_NAME}: radio by country, genre and language, stories, podcasts and more.`,
-    alternates: { canonical: urlFor('/browse-hub') },
     ...(filtered ? { robots: { index: false, follow: true } } : {}),
-  };
+  });
 }
 
 const SECTIONS = [

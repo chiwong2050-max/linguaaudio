@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SITE_NAME, urlFor } from '@/lib/site';
+import { SITE_NAME, pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/privacy',
   title: 'Privacy Policy',
   description: `What ${SITE_NAME} stores, why, and how to ask for deletion. We do not sell data.`,
-  alternates: { canonical: urlFor('/privacy') },
-};
+});
 
 export default function PrivacyPage() {
   return (
