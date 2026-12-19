@@ -7,12 +7,26 @@ import { useLocale } from '@/components/LocaleContext';
 import { BookOpen, Mic, Heart } from 'lucide-react';
 
 type Taxon = { code?: string; name: string; tag?: string; station_count: number };
+type GenreTaxon = { tag: string; station_count: number };
 
-export default function HomeClient() {
+type HomeClientProps = {
+  initialFeatured?: any[];
+  initialCountries?: Taxon[];
+  initialGenres?: GenreTaxon[];
+  initialLanguages?: Taxon[];
+};
+
+export default function HomeClient({
+  initialFeatured = [],
+  initialCountries = [],
+  initialGenres = [],
+  initialLanguages = [],
+}: HomeClientProps) {
   const { locale, t } = useLocale();
 
   const featured = useQuery<{ stations: any[] }>({
     queryKey: ['featured'],
+    initialData: { stations: initialFeatured },
     queryFn: async () => {
       const res = await fetch('/api/featured');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -32,6 +46,7 @@ export default function HomeClient() {
 
   const countries = useQuery<{ items: Taxon[] }>({
     queryKey: ['countries'],
+    initialData: { items: initialCountries },
     queryFn: async () => {
       const res = await fetch('/api/taxonomy?type=countries');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -39,8 +54,9 @@ export default function HomeClient() {
     },
   });
 
-  const genres = useQuery<{ items: Taxon[] }>({
+  const genres = useQuery<{ items: GenreTaxon[] }>({
     queryKey: ['genres'],
+    initialData: { items: initialGenres },
     queryFn: async () => {
       const res = await fetch('/api/taxonomy?type=genres');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -50,6 +66,7 @@ export default function HomeClient() {
 
   const languages = useQuery<{ items: Taxon[] }>({
     queryKey: ['languages'],
+    initialData: { items: initialLanguages },
     queryFn: async () => {
       const res = await fetch('/api/taxonomy?type=languages');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -121,8 +138,8 @@ export default function HomeClient() {
           {genres.data?.items?.slice(0, 18).map((g) => (
             <Link
               key={g.tag}
-              href={`/genre/${encodeURIComponent(g.tag || g.name)}`}
-              className={`px-3 py-1.5 rounded-full text-sm ${chipColor(g.tag || g.name)}`}
+              href={`/genre/${encodeURIComponent(g.tag)}`}
+              className={`px-3 py-1.5 rounded-full text-sm ${chipColor(g.tag)}`}
             >
               {g.tag} <span className="opacity-60">{g.station_count}</span>
             </Link>

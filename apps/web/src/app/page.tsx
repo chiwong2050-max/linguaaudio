@@ -1,7 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import HomeClient from './HomeClient';
+import {
+  getFeaturedStations,
+  getTopCountries,
+  getTopGenres,
+  getTopLanguages,
+} from '@/lib/catalog';
 import { SITE_NAME, urlFor, alternatesFor } from '@/lib/site';
+
+// Revalidate so the server-rendered stations, countries and languages stay
+// fresh while the page is still served from cache.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: `${SITE_NAME} — free radio, stories and podcasts`,
@@ -39,7 +49,14 @@ const FAQS: [string, string][] = [
 
 const linkClass = 'underline text-indigo-600 dark:text-indigo-400';
 
-export default function Home() {
+export default async function Home() {
+  const [stations, countries, genres, languages] = await Promise.all([
+    getFeaturedStations(12),
+    getTopCountries(24),
+    getTopGenres(18),
+    getTopLanguages(18),
+  ]);
+
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -52,7 +69,12 @@ export default function Home() {
 
   return (
     <>
-      <HomeClient />
+      <HomeClient
+        initialFeatured={stations}
+        initialCountries={countries}
+        initialGenres={genres}
+        initialLanguages={languages}
+      />
       <section className="max-w-5xl mx-auto px-4 pb-10 space-y-8">
         <script
           type="application/ld+json"
