@@ -21,6 +21,9 @@ export function urlFor(path: string): string {
 /** Default share preview image (og:image / twitter:image) for pages without their own artwork. */
 export const SITE_IMAGE_URL = `${SITE_URL}/cards/view/20261218_linguaaudio-0071_stripes.webp`;
 
+/** Alt text for the default share image (og:image:alt / twitter:image:alt). */
+export const SITE_IMAGE_ALT = 'Lingua Audio phrase of the day card';
+
 /** Supported interface locales (must match lib/i18n.ts). */
 export const SITE_LOCALES = [
   'en',
@@ -76,6 +79,8 @@ export function pageMetadata(opts: {
   description?: string;
   /** Share image; defaults to SITE_IMAGE_URL. */
   image?: string;
+  /** Alt text for the share image; defaults to SITE_IMAGE_ALT. */
+  imageAlt?: string;
   type?: 'website' | 'article';
   /** hreflang alternates, usually alternatesFor(path). */
   languages?: Record<string, string>;
@@ -83,6 +88,7 @@ export function pageMetadata(opts: {
 }): Metadata {
   const url = urlFor(opts.path);
   const image = opts.image ?? SITE_IMAGE_URL;
+  const imageAlt = opts.imageAlt ?? SITE_IMAGE_ALT;
   const ogTitle = ogTitleFor(opts.title) ?? DEFAULT_OG_TITLE;
   const description = opts.description ?? DEFAULT_OG_DESCRIPTION;
 
@@ -97,13 +103,13 @@ export function pageMetadata(opts: {
       url,
       title: ogTitle,
       description,
-      images: [image],
+      images: [{ url: image, alt: imageAlt }],
     },
     twitter: {
       card: 'summary',
       title: ogTitle,
       description,
-      images: [image],
+      images: [{ url: image, alt: imageAlt }],
     },
   };
 }

@@ -21,6 +21,9 @@ export async function generateMetadata({
   });
   return pageMetadata({
     path: '/browse',
+    title: 'Browse radio stations',
+    description:
+      'Browse live radio stations from around the world by country, genre or language, search by name, and start listening for free.',
     languages: alternatesFor('/browse'),
     ...(filtered ? { robots: { index: false, follow: true } } : {}),
   });

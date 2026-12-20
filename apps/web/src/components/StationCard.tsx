@@ -55,7 +55,7 @@ export function StationCardView({ station }: { station: StationCard }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={station.favicon}
-            alt=""
+            alt={`${station.name} radio logo`}
             className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
             onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
           />

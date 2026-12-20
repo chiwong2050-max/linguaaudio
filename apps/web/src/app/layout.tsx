@@ -5,7 +5,7 @@ import SiteHeader from '@/components/SiteHeader';
 import BottomPlayer from '@/components/BottomPlayer';
 import FeedbackForm from '@/components/FeedbackForm';
 import { PlayerProvider } from '@/components/PlayerContext';
-import { SITE_URL, SITE_NAME, SITE_IMAGE_URL, urlFor } from '@/lib/site';
+import { SITE_URL, SITE_NAME, SITE_IMAGE_URL, SITE_IMAGE_ALT, urlFor } from '@/lib/site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -23,14 +23,14 @@ export const metadata: Metadata = {
     title: `${SITE_NAME} — free radio, stories and podcasts`,
     description:
       'Live radio, public-domain stories and podcasts from around the world. Free and family-friendly.',
-    images: [SITE_IMAGE_URL],
+    images: [{ url: SITE_IMAGE_URL, alt: SITE_IMAGE_ALT }],
   },
   twitter: {
     card: 'summary',
     title: `${SITE_NAME} — free radio, stories and podcasts`,
     description:
       'Live radio, public-domain stories and podcasts from around the world. Free and family-friendly.',
-    images: [SITE_IMAGE_URL],
+    images: [{ url: SITE_IMAGE_URL, alt: SITE_IMAGE_ALT }],
   },
 };
 

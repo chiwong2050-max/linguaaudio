@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import GenreBrowser from './GenreBrowser';
 import { getStationsPage, firstSearchParam } from '@/lib/catalog';
 import type { StationListResult } from '@/lib/catalog';
-import { SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
+import { SITE_IMAGE_URL, SITE_IMAGE_ALT, urlFor, alternatesFor } from '@/lib/site';
 
 export const revalidate = 3600;
 
@@ -56,9 +56,14 @@ export async function generateMetadata({
       description,
       url: urlFor(`/genre/${encodeURIComponent(tag)}`),
       type: 'website',
-      images: [SITE_IMAGE_URL],
+      images: [{ url: SITE_IMAGE_URL, alt: SITE_IMAGE_ALT }],
     },
-    twitter: { card: 'summary', title, description, images: [SITE_IMAGE_URL] },
+    twitter: {
+      card: 'summary',
+      title,
+      description,
+      images: [{ url: SITE_IMAGE_URL, alt: SITE_IMAGE_ALT }],
+    },
   };
 }
 

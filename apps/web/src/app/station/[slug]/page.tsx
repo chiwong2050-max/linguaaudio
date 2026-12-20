@@ -2,7 +2,7 @@ import sql from '@/app/api/utils/sql';
 import type { Metadata } from 'next';
 import StationClient from './StationClient';
 import { getStationDetail } from '@/lib/catalog';
-import { SITE_NAME, SITE_IMAGE_URL, urlFor } from '@/lib/site';
+import { SITE_NAME, SITE_IMAGE_URL, SITE_IMAGE_ALT, urlFor } from '@/lib/site';
 
 export const revalidate = 300;
 
@@ -37,9 +37,14 @@ export async function generateMetadata({
       description,
       url: urlFor(`/station/${s.slug}`),
       type: 'website',
-      images: [SITE_IMAGE_URL],
+      images: [{ url: SITE_IMAGE_URL, alt: SITE_IMAGE_ALT }],
     },
-    twitter: { card: 'summary', title, description, images: [SITE_IMAGE_URL] },
+    twitter: {
+      card: 'summary',
+      title,
+      description,
+      images: [{ url: SITE_IMAGE_URL, alt: SITE_IMAGE_ALT }],
+    },
   };
 }
 
