@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import CountryBrowser from './CountryBrowser';
 import { getStationsPage, firstSearchParam } from '@/lib/catalog';
 import type { StationListResult } from '@/lib/catalog';
-import { SITE_NAME, SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
+import { SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
 
 export const revalidate = 3600;
 
@@ -41,7 +41,7 @@ export async function generateMetadata({
   if (!c) return { title: 'Country not found' };
   const working = await getWorkingCount(c.code);
   const indexable = working >= 3;
-  const title = `Radio stations in ${c.name} — ${SITE_NAME}`.slice(0, 60);
+  const title = `Radio stations in ${c.name}`.slice(0, 60);
   const description =
     `Listen to ${working.toLocaleString()} live radio stations from ${c.name}. Free, family-friendly streaming.`.slice(
       0,

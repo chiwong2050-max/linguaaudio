@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import GenreBrowser from './GenreBrowser';
 import { getStationsPage, firstSearchParam } from '@/lib/catalog';
 import type { StationListResult } from '@/lib/catalog';
-import { SITE_NAME, SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
+import { SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
 
 export const revalidate = 3600;
 
@@ -37,10 +37,7 @@ export async function generateMetadata({
   if (!g) return { title: 'Genre not found' };
   const working = await getWorkingCount(tag);
   const indexable = working >= 3;
-  const title = `${tag.charAt(0).toUpperCase() + tag.slice(1)} radio stations — ${SITE_NAME}`.slice(
-    0,
-    60
-  );
+  const title = `${tag.charAt(0).toUpperCase() + tag.slice(1)} radio stations`.slice(0, 60);
   const description =
     `Listen to ${working.toLocaleString()} free ${tag} radio stations live. Family-friendly streaming.`.slice(
       0,

@@ -1,42 +1,30 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
-import { Sun, Heart, Send } from 'lucide-react';
+import sql from '@/app/api/utils/sql';
+import { Sun, Heart } from 'lucide-react';
+import KindnessForm from './KindnessForm';
 
-export default function KindnessPage() {
-  const { data, isLoading } = useQuery({
-    queryKey: ['kindness'],
-    queryFn: async () => {
-      const res = await fetch('/api/kindness');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
-  });
+export const revalidate = 300;
 
-  const [idea, setIdea] = useState('');
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState(false);
+type KindnessNote = { id: number; title: string; body: string };
 
-  const suggest = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(false);
-    try {
-      const res = await fetch('/api/kindness', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idea }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setSent(true);
-      setIdea('');
-    } catch {
-      setError(true);
-    }
-  };
+async function getKindnessNotes(): Promise<{ notes: KindnessNote[]; todaysIdea: KindnessNote | null }> {
+  try {
+    const rows = (await sql`
+      SELECT id, title, body, sort_order FROM kindness_notes
+      WHERE published = true ORDER BY sort_order ASC, created_at DESC LIMIT 50`) as KindnessNote[];
 
-  const todays = data?.todaysIdea;
+    // Rotate daily: pick one note based on the day of the year
+    const doy = Math.floor(
+      (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000
+    );
+    return { notes: rows, todaysIdea: rows.length > 0 ? rows[doy % rows.length] : null };
+  } catch {
+    return { notes: [], todaysIdea: null };
+  }
+}
+
+export default async function KindnessPage() {
+  const { notes, todaysIdea } = await getKindnessNotes();
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-8">
@@ -50,7 +38,7 @@ export default function KindnessPage() {
       </div>
 
       {/* Today's kind idea — rotates daily */}
-      {todays && (
+      {todaysIdea && (
         <section
           aria-labelledby="todays-idea"
           className="border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 rounded-xl p-6"
@@ -61,14 +49,14 @@ export default function KindnessPage() {
           >
             <Sun size={14} aria-hidden /> Today's kind idea
           </p>
-          <h2 className="text-lg font-semibold mt-2">{todays.title}</h2>
-          <p className="text-gray-700 dark:text-gray-300 mt-2 whitespace-pre-line">{todays.body}</p>
+          <h2 className="text-lg font-semibold mt-2">{todaysIdea.title}</h2>
+          <p className="text-gray-700 dark:text-gray-300 mt-2 whitespace-pre-line">
+            {todaysIdea.body}
+          </p>
         </section>
       )}
 
-      {isLoading && <p className="text-gray-500">Loading…</p>}
-
-      {data?.notes?.length === 0 && !isLoading && (
+      {notes.length === 0 && (
         <div className="text-center py-12 text-gray-500">
           <p className="font-medium">No reflections published yet.</p>
           <p className="text-sm mt-1">Kind words are being written — check back soon.</p>
@@ -76,7 +64,7 @@ export default function KindnessPage() {
       )}
 
       <div className="space-y-4">
-        {data?.notes?.map((n: any) => (
+        {notes.map((n) => (
           <article
             key={n.id}
             className="border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 rounded-xl p-5"
@@ -126,40 +114,7 @@ export default function KindnessPage() {
         </div>
       </section>
 
-      <section className="border-t border-gray-200 dark:border-gray-800 pt-6 space-y-3">
-        <h2 className="text-lg font-semibold">Suggest a kind idea</h2>
-        {sent ? (
-          <p className="text-sm text-green-700 dark:text-green-400" role="status">
-            Thank you — your idea was sent for review.
-          </p>
-        ) : (
-          <form onSubmit={suggest} className="space-y-2">
-            <label htmlFor="kind-idea" className="text-sm text-gray-600 dark:text-gray-400">
-              Share a small act of kindness we could feature:
-            </label>
-            <textarea
-              id="kind-idea"
-              value={idea}
-              onChange={(e) => setIdea(e.target.value)}
-              rows={3}
-              required
-              placeholder="e.g. Leave a kind note in a library book…"
-              className="w-full border border-gray-300 dark:border-gray-700 rounded-lg p-2 bg-transparent text-sm"
-            />
-            {error && (
-              <p className="text-sm text-red-600 dark:text-red-400" role="alert">
-                Could not send. Please try again.
-              </p>
-            )}
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1 border border-gray-300 dark:border-gray-700 rounded-full px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
-            >
-              <Send size={14} /> Send for review
-            </button>
-          </form>
-        )}
-      </section>
+      <KindnessForm />
     </div>
   );
 }

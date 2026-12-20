@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import LanguageBrowser from './LanguageBrowser';
 import { getStationsPage, firstSearchParam } from '@/lib/catalog';
 import type { StationListResult } from '@/lib/catalog';
-import { SITE_NAME, SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
+import { SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
 
 export const revalidate = 3600;
 
@@ -27,9 +27,12 @@ async function getTopCountries(name: string) {
     GROUP BY country ORDER BY count DESC LIMIT 5`;
 }
 
+// Same filter the station browser uses (language may be a comma-separated list),
+// so the count in the metadata matches the "N stations found" on the page.
 async function getWorkingCount(name: string) {
-  const rows =
-    await sql`SELECT COUNT(*)::int AS c FROM stations WHERE language = ${name} AND is_broken = false`;
+  const rows = await sql`
+    SELECT COUNT(*)::int AS c FROM stations
+    WHERE is_broken = false AND LOWER(language) LIKE LOWER(${`%${name}%`})`;
   return rows[0]?.c || 0;
 }
 
@@ -44,7 +47,7 @@ export async function generateMetadata({
   if (!l) return { title: 'Language not found' };
   const working = await getWorkingCount(name);
   const indexable = working >= 3;
-  const title = `${name} radio stations — ${SITE_NAME}`.slice(0, 60);
+  const title = `${name} radio stations`.slice(0, 60);
   const description =
     `Listen to ${working.toLocaleString()} free radio stations in ${name}. Live streaming, family-friendly.`.slice(
       0,
@@ -78,17 +81,20 @@ export default async function LanguagePage({ params, searchParams }: { params: P
   const l = await getLanguage(name);
   if (!l) notFound();
 
-  const [countries, working] = await Promise.all([getTopCountries(name), getWorkingCount(name)]);
+  const [countries, initial] = await Promise.all([
+    getTopCountries(name),
+    getStationsPage({
+      language: name,
+      q: firstSearchParam(sp['q']),
+      genre: firstSearchParam(sp['genre']),
+      sort: firstSearchParam(sp['sort']) || 'popular',
+      page: Math.max(1, Number(firstSearchParam(sp['page'])) || 1),
+    }),
+  ]);
+  // The browser renders this same total as "N stations found".
+  const working = initial.total;
   const indexable = working >= 3;
   const countryList = countries.map((c: any) => c.country).join(', ');
-
-  const initial = await getStationsPage({
-    language: name,
-    q: firstSearchParam(sp['q']),
-    genre: firstSearchParam(sp['genre']),
-    sort: firstSearchParam(sp['sort']) || 'popular',
-    page: Math.max(1, Number(firstSearchParam(sp['page'])) || 1),
-  });
 
   const jsonLd = {
     '@context': 'https://schema.org',

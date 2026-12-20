@@ -20,7 +20,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const s = await getStation(slug);
   if (!s) return { title: 'Station not found' };
-  const title = `${s.name} live — ${SITE_NAME}`.slice(0, 60);
+  const title = `${s.name} live`.slice(0, 60);
   const description =
     `Listen to ${s.name} live${s.country ? ` from ${s.country}` : ''}. Free streaming on ${SITE_NAME}.`.slice(
       0,
