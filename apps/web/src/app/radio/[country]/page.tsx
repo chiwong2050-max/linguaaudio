@@ -2,6 +2,8 @@ import sql from '@/app/api/utils/sql';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import CountryBrowser from './CountryBrowser';
+import { getStationsPage, firstSearchParam } from '@/lib/catalog';
+import type { StationListResult } from '@/lib/catalog';
 import { SITE_NAME, SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
 
 export const revalidate = 3600;
@@ -64,11 +66,21 @@ export async function generateMetadata({
   };
 }
 
-export default async function CountryPage({ params }: { params: Promise<{ country: string }> }) {
+export default async function CountryPage({ params, searchParams }: { params: Promise<{ country: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { country } = await params;
+  const sp = await searchParams;
   const code = country.toUpperCase();
   const c = await getCountry(code);
   if (!c) notFound();
+
+  const initial = await getStationsPage({
+    country: code,
+    q: firstSearchParam(sp['q']),
+    genre: firstSearchParam(sp['genre']),
+    language: firstSearchParam(sp['language']),
+    sort: firstSearchParam(sp['sort']) || 'popular',
+    page: Math.max(1, Number(firstSearchParam(sp['page'])) || 1),
+  });
 
   const [genres, working] = await Promise.all([getTopGenres(c.code), getWorkingCount(c.code)]);
   const indexable = working >= 3;
@@ -99,7 +111,7 @@ export default async function CountryPage({ params }: { params: Promise<{ countr
           ? `${working.toLocaleString()} working stations${genreList ? `, with strong coverage of ${genreList}` : ''}. Pick one and listen free.`
           : 'Stations from this country are being gathered. Check back soon.'}
       </p>
-      <CountryBrowser code={c.code} name={c.name} />
+      <CountryBrowser code={c.code} name={c.name} initial={initial as StationListResult} />
     </div>
   );
 }

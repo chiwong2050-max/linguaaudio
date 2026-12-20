@@ -1,18 +1,11 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import StationBrowser from '@/components/StationBrowser';
+import type { StationListResult } from '@/lib/catalog';
 
-export default function CountryBrowser({ code, name }: { code: string; name: string }) {
+export default function CountryBrowser({ code, name, initial }: { code: string; name: string; initial?: StationListResult }) {
   // Facets (genre/language options with counts) scoped to this country
-  const facets = useQuery({
-    queryKey: ['country-facets', code],
-    queryFn: async () => {
-      const res = await fetch(`/api/stations?country=${code}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
-  });
+  const facets = initial?.facets ?? { genres: [], languages: [] };
 
   return (
     <StationBrowser
@@ -22,9 +15,10 @@ export default function CountryBrowser({ code, name }: { code: string; name: str
       fixed={{ country: code }}
       filters={['genre', 'language']}
       filterOptions={{
-        genres: facets.data?.facets?.genres,
-        languages: facets.data?.facets?.languages,
+        genres: facets.genres,
+        languages: facets.languages,
       }}
+      initialData={initial}
     />
   );
 }

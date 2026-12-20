@@ -1,7 +1,7 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import BrowseClient from './BrowseClient';
+import { getStationsPage, firstSearchParam } from '@/lib/catalog';
 import { pageMetadata, alternatesFor } from '@/lib/site';
+import BrowseClient from './BrowseClient';
 
 const FILTER_PARAMS = ['q', 'country', 'genre', 'language', 'sort', 'page'];
 
@@ -26,12 +26,20 @@ export async function generateMetadata({
   });
 }
 
-export default function BrowsePage() {
-  // BrowseClient reads the query string with useSearchParams, so it needs a
-  // Suspense boundary for the static prerender (Next.js CSR bailout).
-  return (
-    <Suspense fallback={null}>
-      <BrowseClient />
-    </Suspense>
-  );
+export default async function BrowsePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
+  const initial = await getStationsPage({
+    q: firstSearchParam(sp['q']),
+    country: firstSearchParam(sp['country']),
+    genre: firstSearchParam(sp['genre']),
+    language: firstSearchParam(sp['language']),
+    sort: firstSearchParam(sp['sort']) || 'popular',
+    page: Math.max(1, Number(firstSearchParam(sp['page'])) || 1),
+  });
+
+  return <BrowseClient initial={initial} />;
 }

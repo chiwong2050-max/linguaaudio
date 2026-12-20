@@ -1,19 +1,12 @@
-'use client';
-
-import { useQuery } from '@tanstack/react-query';
+import { getTopGenres } from '@/lib/catalog';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import SearchBox from '@/components/StationCard';
 
-export default function GenresIndexPage() {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['genres-index'],
-    queryFn: async () => {
-      const res = await fetch('/api/taxonomy?type=genres');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
-  });
+export const revalidate = 3600;
+
+export default async function GenresIndexPage() {
+  const genres = await getTopGenres();
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-5">
@@ -23,15 +16,8 @@ export default function GenresIndexPage() {
 
       <SearchBox />
 
-      {isLoading && <p className="text-gray-500">Loading…</p>}
-      {error && (
-        <p className="text-red-600 dark:text-red-400" role="alert">
-          Could not load genres. Please try again.
-        </p>
-      )}
-
       <div className="flex flex-wrap gap-2">
-        {data?.items?.map((g: any) => (
+        {genres.map((g) => (
           <Link
             key={g.tag}
             href={`/genre/${encodeURIComponent(g.tag)}`}
@@ -42,7 +28,7 @@ export default function GenresIndexPage() {
         ))}
       </div>
 
-      {!isLoading && data?.items?.length === 0 && (
+      {genres.length === 0 && (
         <p className="text-gray-500">No genres with working stations yet.</p>
       )}
     </div>

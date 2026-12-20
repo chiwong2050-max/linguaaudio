@@ -64,3 +64,4 @@ analytics/
 # The uploaded export archive (hosts unpack it next to the code); it holds the
 # secrets and database dumps, so never commit it
 *.zip
+.neon

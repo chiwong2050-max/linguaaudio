@@ -1,19 +1,12 @@
-'use client';
-
-import { useQuery } from '@tanstack/react-query';
+import { getTopLanguages } from '@/lib/catalog';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import SearchBox from '@/components/StationCard';
 
-export default function LanguagesIndexPage() {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['languages-index'],
-    queryFn: async () => {
-      const res = await fetch('/api/taxonomy?type=languages');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
-  });
+export const revalidate = 3600;
+
+export default async function LanguagesIndexPage() {
+  const languages = await getTopLanguages();
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-5">
@@ -23,15 +16,8 @@ export default function LanguagesIndexPage() {
 
       <SearchBox />
 
-      {isLoading && <p className="text-gray-500">Loading…</p>}
-      {error && (
-        <p className="text-red-600 dark:text-red-400" role="alert">
-          Could not load languages. Please try again.
-        </p>
-      )}
-
       <div className="flex flex-wrap gap-2">
-        {data?.items?.map((l: any) => (
+        {languages.map((l) => (
           <Link
             key={l.name}
             href={`/language/${encodeURIComponent(l.name.toLowerCase().replace(/\s+/g, '-'))}`}
@@ -42,7 +28,7 @@ export default function LanguagesIndexPage() {
         ))}
       </div>
 
-      {!isLoading && data?.items?.length === 0 && (
+      {languages.length === 0 && (
         <p className="text-gray-500">No languages with working stations yet.</p>
       )}
     </div>

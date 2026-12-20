@@ -1,6 +1,7 @@
 import sql from '@/app/api/utils/sql';
 import type { Metadata } from 'next';
 import StationClient from './StationClient';
+import { getStationDetail } from '@/lib/catalog';
 import { SITE_NAME, SITE_IMAGE_URL, urlFor } from '@/lib/site';
 
 export const revalidate = 300;
@@ -44,7 +45,13 @@ export async function generateMetadata({
 
 export default async function StationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const s = await getStation(slug);
-  if (!s) return <div className="max-w-3xl mx-auto px-4 py-6">Station not found.</div>;
-  return <StationClient slug={slug} />;
+  const detail = await getStationDetail(slug);
+  if (!detail) return <div className="max-w-3xl mx-auto px-4 py-6">Station not found.</div>;
+  return (
+    <StationClient
+      slug={slug}
+      initialData={detail}
+      pageUrl={urlFor(`/station/${detail.station.slug}`)}
+    />
+  );
 }

@@ -3,8 +3,9 @@
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { StationCardView } from '@/components/StationCard';
+import type { StationListResult } from '@/lib/catalog';
 
-export default function BrowseClient() {
+export default function BrowseClient({ initial }: { initial?: StationListResult }) {
   const sp = useSearchParams();
   const q = sp.get('q') || '';
   const country = sp.get('country') || '';
@@ -15,6 +16,7 @@ export default function BrowseClient() {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['stations', q, country, genre, language, sort, page],
+    initialData: initial,
     queryFn: async () => {
       const params = new URLSearchParams({ q, country, genre, language, sort, page: String(page) });
       const res = await fetch(`/api/stations?${params}`);

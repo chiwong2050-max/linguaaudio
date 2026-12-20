@@ -2,6 +2,8 @@ import sql from '@/app/api/utils/sql';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import GenreBrowser from './GenreBrowser';
+import { getStationsPage, firstSearchParam } from '@/lib/catalog';
+import type { StationListResult } from '@/lib/catalog';
 import { SITE_NAME, SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
 
 export const revalidate = 3600;
@@ -63,8 +65,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function GenrePage({ params }: { params: Promise<{ genre: string }> }) {
+export default async function GenrePage({ params, searchParams }: { params: Promise<{ genre: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { genre } = await params;
+  const sp = await searchParams;
   const tag = decodeURIComponent(genre);
   const g = await getGenre(tag);
   if (!g) notFound();
@@ -72,6 +75,14 @@ export default async function GenrePage({ params }: { params: Promise<{ genre: s
   const [countries, working] = await Promise.all([getTopCountries(tag), getWorkingCount(tag)]);
   const indexable = working >= 3;
   const countryList = countries.map((c: any) => c.country).join(', ');
+
+  const initial = await getStationsPage({
+    genre: tag,
+    q: firstSearchParam(sp['q']),
+    language: firstSearchParam(sp['language']),
+    sort: firstSearchParam(sp['sort']) || 'popular',
+    page: Math.max(1, Number(firstSearchParam(sp['page'])) || 1),
+  });
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -99,7 +110,7 @@ export default async function GenrePage({ params }: { params: Promise<{ genre: s
           ? `${working.toLocaleString()} working stations playing ${tag}${countryList ? `, especially in ${countryList}` : ''}. Pick one and listen free.`
           : 'Stations for this genre are being gathered. Check back soon.'}
       </p>
-      <GenreBrowser genre={tag} />
+      <GenreBrowser genre={tag} initial={initial as StationListResult} />
     </div>
   );
 }

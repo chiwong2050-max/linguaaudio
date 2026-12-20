@@ -67,11 +67,30 @@ function flagFor(code?: string | null) {
   }
 }
 
-export default function StationClient({ slug }: { slug: string }) {
+type StationClientData = {
+  station: any;
+  similar?: any[];
+  moreFromCountry?: any[];
+};
+
+function languageHubHref(language: string) {
+  return `/language/${encodeURIComponent(language.trim().toLowerCase().replace(/\s+/g, '-'))}`;
+}
+
+export default function StationClient({
+  slug,
+  initialData,
+  pageUrl,
+}: {
+  slug: string;
+  initialData?: StationClientData;
+  pageUrl?: string;
+}) {
   const p = usePlayer();
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['station', slug],
+    initialData,
     queryFn: async () => {
       const res = await fetch(`/api/stations/${slug}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -124,7 +143,11 @@ export default function StationClient({ slug }: { slug: string }) {
   const station = data?.station;
   const tags = (station?.tags || '').split(',').filter(Boolean).slice(0, 6);
   const flag = flagFor(station?.countrycode);
-  const languages = (station?.language || '').split(',').filter(Boolean).slice(0, 3);
+  const languages = (station?.language || '')
+    .split(',')
+    .map((l: string) => l.trim())
+    .filter(Boolean)
+    .slice(0, 3);
 
   if (isLoading) return <div className="max-w-3xl mx-auto px-4 py-6">Loading…</div>;
   if (error || !station)
@@ -136,6 +159,20 @@ export default function StationClient({ slug }: { slug: string }) {
         </Link>
       </div>
     );
+
+  const countryHubHref = station.countrycode
+    ? `/radio/${station.countrycode.toLowerCase()}`
+    : '/radio';
+  const description = `Listen to ${station.name} live${station.country ? ` from ${station.country}` : ''}${languages.length ? `, broadcasting in ${languages.join(', ')}` : ''}${tags.length ? ` with ${tags.join(', ')} programming` : ''}. Free streaming on Lingua Audio.`;
+  let sourceHost = 'station website';
+  if (station.homepage) {
+    try {
+      sourceHost = new URL(station.homepage).hostname.replace(/^www\./, '');
+    } catch {
+      sourceHost = station.homepage;
+    }
+  }
+  const stationUrl = pageUrl || `/station/${station.slug}`;
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
@@ -161,7 +198,7 @@ export default function StationClient({ slug }: { slug: string }) {
             '@context': 'https://schema.org',
             '@type': 'RadioStation',
             name: station.name,
-            url: `${typeof window !== 'undefined' ? window.location.origin : ''}/station/${station.slug}`,
+            url: stationUrl,
             ...(station.homepage ? { sameAs: station.homepage } : {}),
             ...(station.country ? { areaServed: station.country } : {}),
             ...(station.favicon ? { image: station.favicon } : {}),
@@ -188,12 +225,26 @@ export default function StationClient({ slug }: { slug: string }) {
           <h1 className="text-2xl font-bold">{station.name}</h1>
           <p className="text-gray-500 dark:text-gray-400 flex items-center gap-1 flex-wrap">
             {flag && <span aria-hidden>{flag}</span>}
-            {station.country || 'Unknown'}
+            {station.countrycode ? (
+              <Link href={countryHubHref} className="hover:underline">
+                {station.country || 'Unknown'}
+              </Link>
+            ) : (
+              <span>{station.country || 'Unknown'}</span>
+            )}
             {station.state ? ` · ${station.state}` : ''}
           </p>
           {languages.length > 0 && (
-            <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
-              <Globe size={12} aria-hidden /> {languages.join(', ')}
+            <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1 flex-wrap">
+              <Globe size={12} aria-hidden />
+              {languages.map((lang: string, i: number) => (
+                <span key={lang} className="inline-flex items-center gap-1">
+                  {i > 0 && <span aria-hidden>,</span>}
+                  <Link href={languageHubHref(lang)} className="hover:underline">
+                    {lang}
+                  </Link>
+                </span>
+              ))}
             </p>
           )}
           <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -203,6 +254,22 @@ export default function StationClient({ slug }: { slug: string }) {
           </p>
         </div>
       </div>
+
+      <p className="text-gray-700 dark:text-gray-300">{description}</p>
+
+      {station.homepage && (
+        <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
+          <span className="font-medium">Source:</span>{' '}
+          <a
+            href={station.homepage}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-indigo-600 dark:hover:text-indigo-400"
+          >
+            {sourceHost}
+          </a>
+        </p>
+      )}
 
       {tags.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -299,7 +366,7 @@ export default function StationClient({ slug }: { slug: string }) {
       )}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Similar stations</h2>
+        <h2 className="text-lg font-semibold">More stations like this</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {data.similar?.map((s: any) => (
             <StationCardView key={s.id} station={s} />

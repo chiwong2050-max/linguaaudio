@@ -2,6 +2,8 @@ import sql from '@/app/api/utils/sql';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import LanguageBrowser from './LanguageBrowser';
+import { getStationsPage, firstSearchParam } from '@/lib/catalog';
+import type { StationListResult } from '@/lib/catalog';
 import { SITE_NAME, SITE_IMAGE_URL, urlFor, alternatesFor } from '@/lib/site';
 
 export const revalidate = 3600;
@@ -69,8 +71,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function LanguagePage({ params }: { params: Promise<{ language: string }> }) {
+export default async function LanguagePage({ params, searchParams }: { params: Promise<{ language: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { language } = await params;
+  const sp = await searchParams;
   const name = titleCase(decodeURIComponent(language));
   const l = await getLanguage(name);
   if (!l) notFound();
@@ -78,6 +81,14 @@ export default async function LanguagePage({ params }: { params: Promise<{ langu
   const [countries, working] = await Promise.all([getTopCountries(name), getWorkingCount(name)]);
   const indexable = working >= 3;
   const countryList = countries.map((c: any) => c.country).join(', ');
+
+  const initial = await getStationsPage({
+    language: name,
+    q: firstSearchParam(sp['q']),
+    genre: firstSearchParam(sp['genre']),
+    sort: firstSearchParam(sp['sort']) || 'popular',
+    page: Math.max(1, Number(firstSearchParam(sp['page'])) || 1),
+  });
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -103,7 +114,7 @@ export default async function LanguagePage({ params }: { params: Promise<{ langu
           ? `${working.toLocaleString()} working stations broadcasting in ${name}${countryList ? `, especially in ${countryList}` : ''}. Pick one and listen free.`
           : 'Stations in this language are being gathered. Check back soon.'}
       </p>
-      <LanguageBrowser language={name} />
+      <LanguageBrowser language={name} initial={initial as StationListResult} />
     </div>
   );
 }

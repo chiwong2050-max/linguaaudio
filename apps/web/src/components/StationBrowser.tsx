@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { StationCardView, SearchBox } from './StationCard';
 import Breadcrumbs, { Crumb } from './Breadcrumbs';
+import type { StationListResult } from '@/lib/catalog';
 
 export type FilterOption = { value: string; label: string; count: number };
 
@@ -16,6 +17,8 @@ export type StationBrowserProps = {
   filters?: ('genre' | 'language')[];
   /** Options for the filter dropdowns. */
   filterOptions?: { genres?: FilterOption[]; languages?: FilterOption[] };
+  /** Server-fetched first page of stations, used to render the initial HTML. */
+  initialData?: StationListResult;
   intro?: string;
 };
 
@@ -25,6 +28,7 @@ export default function StationBrowser({
   fixed = {},
   filters = [],
   filterOptions = {},
+  initialData,
   intro,
 }: StationBrowserProps) {
   const sp = useSearchParams();
@@ -37,6 +41,7 @@ export default function StationBrowser({
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['stations', q, country, genre, language, sort, page],
+    initialData,
     queryFn: async () => {
       const params = new URLSearchParams({ q, country, genre, language, sort, page: String(page) });
       const res = await fetch(`/api/stations?${params}`);
