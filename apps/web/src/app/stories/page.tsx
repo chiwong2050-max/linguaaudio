@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import StoriesClient from './StoriesClient';
 import { singleParam, getStoriesPage } from '@/lib/content';
 
@@ -26,6 +27,7 @@ export default async function StoriesPage({
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-5">
+      <Breadcrumbs items={[{ href: '/', label: 'Home' }, { label: 'Stories' }]} />
       <h1 className="text-2xl font-bold">Stories to listen to</h1>
       <p className="text-gray-600 dark:text-gray-400">
         Free public-domain audiobooks from LibriVox, read by volunteer narrators. All
