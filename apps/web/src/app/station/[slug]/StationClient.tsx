@@ -212,6 +212,8 @@ export default function StationClient({
           <img
             src={station.favicon}
             alt=""
+            width={80}
+            height={80}
             className="w-20 h-20 rounded-xl object-cover"
             onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
           />

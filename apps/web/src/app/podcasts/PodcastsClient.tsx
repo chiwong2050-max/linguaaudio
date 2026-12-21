@@ -95,6 +95,8 @@ export default function PodcastsClient({ initialData, q, category, page }: Props
                 <img
                   src={p.artwork_url}
                   alt={`${p.title} - podcast cover`}
+                  width={56}
+                  height={56}
                   className="w-14 h-14 rounded-lg object-cover flex-shrink-0"
                 />
               ) : (

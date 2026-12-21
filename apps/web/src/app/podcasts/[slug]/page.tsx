@@ -2,6 +2,7 @@ import sql from '@/app/api/utils/sql';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ExternalLink } from 'lucide-react';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import PodcastPlayer from './PodcastPlayer';
 import type { Episode } from './PodcastPlayer';
 
@@ -47,10 +48,23 @@ export default async function PodcastPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-5">
+      <Breadcrumbs
+        items={[
+          { href: '/', label: 'Home' },
+          { href: '/podcasts', label: 'Podcasts' },
+          { label: podcast.title },
+        ]}
+      />
       <div className="flex gap-4 items-start">
         {podcast.artwork_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={podcast.artwork_url} alt="" className="w-20 h-20 rounded-xl object-cover" />
+          <img
+            src={podcast.artwork_url}
+            alt=""
+            width={80}
+            height={80}
+            className="w-20 h-20 rounded-xl object-cover"
+          />
         )}
         <div>
           <h1 className="text-2xl font-bold">{podcast.title}</h1>
@@ -92,6 +106,8 @@ export default async function PodcastPage({ params }: { params: Promise<{ slug: 
                     <img
                       src={p.artwork_url}
                       alt=""
+                      width={36}
+                      height={36}
                       className="w-9 h-9 rounded-lg object-cover flex-shrink-0"
                     />
                   ) : null}

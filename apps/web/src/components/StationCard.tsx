@@ -56,6 +56,8 @@ export function StationCardView({ station }: { station: StationCard }) {
           <img
             src={station.favicon}
             alt={`${station.name} radio logo`}
+            width={48}
+            height={48}
             className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
             onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
           />
