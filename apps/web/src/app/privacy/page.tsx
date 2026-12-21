@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import { SITE_NAME, pageMetadata } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
@@ -11,6 +12,7 @@ export const metadata: Metadata = pageMetadata({
 export default function PrivacyPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-4">
+      <Breadcrumbs items={[{ href: '/', label: 'Home' }, { label: 'Privacy Policy' }]} />
       <h1 className="text-2xl font-bold">Privacy Policy</h1>
       <p>Last updated: December 2026</p>
 

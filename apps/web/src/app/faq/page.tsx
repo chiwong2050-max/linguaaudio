@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import { pageMetadata } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
@@ -107,6 +108,7 @@ export default function FAQPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
+      <Breadcrumbs items={[{ href: '/', label: 'Home' }, { label: 'FAQ' }]} />
       <h1 className="text-2xl font-bold">Frequently asked questions</h1>
       {GROUPS.map((g) => (
         <section key={g.heading} className="space-y-3">

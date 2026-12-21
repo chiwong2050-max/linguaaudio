@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import { SITE_NAME, pageMetadata } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
@@ -12,6 +13,7 @@ export const metadata: Metadata = pageMetadata({
 export default function AboutPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-4">
+      <Breadcrumbs items={[{ href: '/', label: 'Home' }, { label: 'About' }]} />
       <h1 className="text-2xl font-bold">About {SITE_NAME}</h1>
       <p>
         {SITE_NAME} is a free, family-friendly way to listen to live radio from around the world,

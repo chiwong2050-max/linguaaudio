@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import { pageMetadata } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
@@ -11,6 +12,7 @@ export const metadata: Metadata = pageMetadata({
 export default function AccessibilityPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
+      <Breadcrumbs items={[{ href: '/', label: 'Home' }, { label: 'Accessibility' }]} />
       <h1 className="text-2xl font-bold">Accessibility</h1>
       <p>We want everyone to be able to use Lingua Audio. Here is what we do, in plain words.</p>
 
