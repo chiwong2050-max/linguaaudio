@@ -16,6 +16,10 @@ export const metadata: Metadata = {
   description:
     'Listen to live radio stations, public-domain audiobook stories and podcasts from around the world. Free, family-friendly and accessible.',
   alternates: { canonical: SITE_URL },
+  icons: {
+    icon: '/favicon.png',
+    apple: '/apple-touch-icon.png',
+  },
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,

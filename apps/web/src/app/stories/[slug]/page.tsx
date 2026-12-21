@@ -2,6 +2,7 @@ import sql from '@/app/api/utils/sql';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ExternalLink } from 'lucide-react';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import StoryClient, { type StoryChapter } from './StoryClient';
 import { SITE_NAME, SITE_IMAGE_URL, SITE_IMAGE_ALT, urlFor, alternatesFor } from '@/lib/site';
 import { storyLangCode, isStoryTextRtl, storyParagraphs } from '@/lib/story-text';
@@ -127,6 +128,13 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <Breadcrumbs
+        items={[
+          { href: '/', label: 'Home' },
+          { href: '/stories', label: 'Stories' },
+          { label: story.title },
+        ]}
       />
       <h1 className="text-2xl font-bold">{story.title}</h1>
       <p className="text-gray-500 dark:text-gray-400">
