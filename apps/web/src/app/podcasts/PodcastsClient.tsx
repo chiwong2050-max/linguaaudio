@@ -94,7 +94,7 @@ export default function PodcastsClient({ initialData, q, category, page }: Props
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={p.artwork_url}
-                  alt=""
+                  alt={`${p.title} - podcast cover`}
                   className="w-14 h-14 rounded-lg object-cover flex-shrink-0"
                 />
               ) : (

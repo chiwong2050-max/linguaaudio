@@ -113,7 +113,7 @@ export default function StoriesClient({ initialData, q, language, sort, page }: 
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={s.image_url}
-                  alt=""
+                  alt={`${s.title} - audiobook cover`}
                   className="w-full h-32 object-cover rounded-lg mb-2"
                   onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
                 />

@@ -64,7 +64,7 @@ export default function StationBrowser({
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-5">
       <Breadcrumbs items={crumbs} />
-      <h1 className="text-2xl font-bold">{title}</h1>
+      <h2 className="text-2xl font-bold">{title}</h2>
       {intro && <p className="text-gray-600 dark:text-gray-400">{intro}</p>}
 
       <SearchBox />

@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/site';
 
@@ -6,11 +5,11 @@ import { pageMetadata } from '@/lib/site';
 export const metadata: Metadata = pageMetadata({
   path: '/search',
   title: 'Search',
+  description:
+    'Search live radio stations, audiobook stories and podcasts by name, genre, country or language on Lingua Audio.',
   robots: { index: false, follow: true },
 });
 
 export default function SearchLayout({ children }: { children: React.ReactNode }) {
-  // The search page reads the query string with useSearchParams, so it needs a
-  // Suspense boundary for the static prerender (Next.js CSR bailout).
-  return <Suspense fallback={null}>{children}</Suspense>;
+  return <>{children}</>;
 }
