@@ -7,6 +7,7 @@ import { usePlayer } from '@/components/PlayerContext';
 import { StationCardView, chipColor } from '@/components/StationCard';
 import { deviceFetch } from '@/utils/device';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import { stationIntro } from '@/lib/stationSeo';
 import { Play, Heart, Share2, ExternalLink, Flag, ListPlus, Globe } from 'lucide-react';
 
 const FLAGS: Record<string, string> = {
@@ -163,7 +164,7 @@ export default function StationClient({
   const countryHubHref = station.countrycode
     ? `/radio/${station.countrycode.toLowerCase()}`
     : '/radio';
-  const description = `Listen to ${station.name} live${station.country ? ` from ${station.country}` : ''}${languages.length ? `, broadcasting in ${languages.join(', ')}` : ''}${tags.length ? ` with ${tags.join(', ')} programming` : ''}. Free streaming on Lingua Audio.`;
+  const description = stationIntro(station);
   let sourceHost = 'station website';
   if (station.homepage) {
     try {

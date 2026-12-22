@@ -2,13 +2,14 @@ import sql from '@/app/api/utils/sql';
 import type { Metadata } from 'next';
 import StationClient from './StationClient';
 import { getStationDetail } from '@/lib/catalog';
-import { SITE_NAME, SITE_IMAGE_URL, SITE_IMAGE_ALT, urlFor } from '@/lib/site';
+import { stationMetaDescription } from '@/lib/stationSeo';
+import { SITE_IMAGE_URL, SITE_IMAGE_ALT, urlFor } from '@/lib/site';
 
 export const revalidate = 300;
 
 async function getStation(slug: string) {
   const rows =
-    await sql`SELECT name, slug, country, countrycode, favicon, is_broken FROM stations WHERE slug = ${slug} LIMIT 1`;
+    await sql`SELECT name, slug, country, countrycode, state, language, tags, favicon, is_broken FROM stations WHERE slug = ${slug} LIMIT 1`;
   return rows[0] || null;
 }
 
@@ -21,11 +22,7 @@ export async function generateMetadata({
   const s = await getStation(slug);
   if (!s) return { title: 'Station not found' };
   const title = `${s.name} live`.slice(0, 60);
-  const description =
-    `Listen to ${s.name} live${s.country ? ` from ${s.country}` : ''}. Free streaming on ${SITE_NAME}.`.slice(
-      0,
-      155
-    );
+  const description = stationMetaDescription(s);
   return {
     title,
     description,

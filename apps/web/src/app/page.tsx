@@ -16,7 +16,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: `${SITE_NAME} — free radio, stories and podcasts`,
   description:
-    'Listen to live radio stations, public-domain audiobook stories and podcasts from around the world. Free, family-friendly and accessible.',
+    'Lingua Audio is free live radio, public-domain audiobook stories and podcasts from around the world. Family-friendly, accessible, no account needed.',
   alternates: { canonical: urlFor('/'), languages: alternatesFor('/') },
 };
 
