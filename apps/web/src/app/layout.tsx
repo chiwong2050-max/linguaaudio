@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './global.css';
 import { Providers } from './providers';
 import SiteHeader from '@/components/SiteHeader';
@@ -36,6 +36,10 @@ export const metadata: Metadata = {
       'Live radio, public-domain stories and podcasts from around the world. Free and family-friendly.',
     images: [{ url: SITE_IMAGE_URL, alt: SITE_IMAGE_ALT }],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#4f46e5',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
