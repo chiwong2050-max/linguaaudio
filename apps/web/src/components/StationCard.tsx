@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePlayer, PlayerStation } from './PlayerContext';
+import { useLocale } from './LocaleContext';
 import { deviceFetch } from '@/utils/device';
 import { Play, Heart, Search, Mic } from 'lucide-react';
 
@@ -34,6 +35,7 @@ export function chipColor(seed: string) {
 
 export function StationCardView({ station }: { station: StationCard }) {
   const p = usePlayer();
+  const { t } = useLocale();
   const [fav, setFav] = useState(false);
   const tags = (station.tags || '').split(',').filter(Boolean).slice(0, 3);
 
@@ -74,7 +76,7 @@ export function StationCardView({ station }: { station: StationCard }) {
             {station.name}
           </Link>
           <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
-            {station.country || 'Unknown'}
+            {station.country || t('station.unknownCountry')}
             {station.bitrate ? ` · ${station.bitrate} kbps` : ''}
           </p>
         </div>
@@ -93,11 +95,11 @@ export function StationCardView({ station }: { station: StationCard }) {
           onClick={() => p.play(station as PlayerStation)}
           className="flex-1 inline-flex items-center justify-center gap-1 bg-indigo-600 text-white rounded-full px-4 py-2.5 text-sm font-medium hover:bg-indigo-700"
         >
-          <Play size={16} /> Play
+          <Play size={16} /> {t('player.play')}
         </button>
         <button
           onClick={toggleFav}
-          aria-label={fav ? 'Remove from favourites' : 'Add to favourites'}
+          aria-label={fav ? t('station.removeFavourite') : t('station.addFavourite')}
           aria-pressed={fav}
           className="p-2.5 rounded-full border border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800"
         >
@@ -109,17 +111,18 @@ export function StationCardView({ station }: { station: StationCard }) {
 }
 
 export function SearchBox() {
+  const { locale, t } = useLocale();
   const [q, setQ] = useState('');
   const [listening, setListening] = useState(false);
 
   const startVoice = () => {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      alert('Voice input is not supported in this browser. Please type your search.');
+      alert(t('search.voiceUnsupported'));
       return;
     }
     const rec = new SR();
-    rec.lang = 'en-AU';
+    rec.lang = locale;
     rec.interimResults = false;
     setListening(true);
     rec.onresult = (e: any) => {
@@ -144,14 +147,14 @@ export function SearchBox() {
           name="q"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search stations, e.g. jazz, news, Sydney"
-          aria-label="Search stations"
+          placeholder={t('search.placeholder')}
+          aria-label={t('search.aria')}
           className="w-full border border-gray-300 dark:border-gray-700 rounded-full pl-10 pr-24 py-3 bg-transparent"
         />
         <button
           type="button"
           onClick={startVoice}
-          aria-label="Search by voice"
+          aria-label={t('search.voice')}
           className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
         >
           <Mic size={18} className={listening ? 'text-red-500' : ''} />
@@ -161,7 +164,7 @@ export function SearchBox() {
         type="submit"
         className="bg-indigo-600 text-white rounded-full px-6 py-3 font-medium hover:bg-indigo-700"
       >
-        {listening ? 'Listening…' : 'Search'}
+        {listening ? t('search.listening') : t('search.button')}
       </button>
     </form>
   );

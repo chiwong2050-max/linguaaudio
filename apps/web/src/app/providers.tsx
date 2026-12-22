@@ -6,6 +6,7 @@ import { Toaster } from 'sonner';
 import { useState } from 'react';
 import { LocaleProvider } from '@/components/LocaleContext';
 import { A11yProvider } from '@/components/A11yContext';
+import type { Locale } from '@/lib/i18n';
 
 /** Create a client that persists across re-renders */
 function makeQueryClient() {
@@ -33,13 +34,19 @@ function getQueryClient() {
   }
 }
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({
+  children,
+  initialLocale = 'en',
+}: {
+  children: ReactNode;
+  initialLocale?: Locale;
+}) {
   // Initialize query client once
   const [queryClient] = useState(() => getQueryClient());
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LocaleProvider>
+      <LocaleProvider initialLocale={initialLocale}>
         <A11yProvider>
           {children}
           <Toaster position="bottom-right" />

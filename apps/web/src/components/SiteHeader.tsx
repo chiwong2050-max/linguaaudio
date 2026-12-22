@@ -9,22 +9,22 @@ import { useLocale, LOCALES, LOCALE_NAMES } from '@/components/LocaleContext';
 import { useA11y } from '@/components/A11yContext';
 
 const links = [
-  { href: '/browse-hub', label: 'Browse' },
-  { href: '/radio', label: 'Radio' },
-  { href: '/genre', label: 'Genres' },
-  { href: '/language', label: 'Languages' },
-  { href: '/stories', label: 'Stories' },
-  { href: '/podcasts', label: 'Podcasts' },
-  { href: '/kindness', label: 'Kindness corner' },
-  { href: '/library', label: 'My library' },
-  { href: '/about', label: 'About' },
-  { href: '/accessibility', label: 'Accessibility' },
-  { href: '/credits', label: 'Data sources and credits' },
-  { href: '/faq', label: 'FAQ' },
-  { href: '/terms', label: 'Terms' },
-  { href: '/privacy', label: 'Privacy' },
-  { href: '/contact', label: 'Contact' },
-];
+  { href: '/browse-hub', key: 'nav.browse' },
+  { href: '/radio', key: 'nav.radio' },
+  { href: '/genre', key: 'nav.genres' },
+  { href: '/language', key: 'nav.languages' },
+  { href: '/stories', key: 'nav.stories' },
+  { href: '/podcasts', key: 'nav.podcasts' },
+  { href: '/kindness', key: 'nav.kindness' },
+  { href: '/library', key: 'nav.library' },
+  { href: '/about', key: 'nav.about' },
+  { href: '/accessibility', key: 'nav.accessibility' },
+  { href: '/credits', key: 'nav.credits' },
+  { href: '/faq', key: 'nav.faq' },
+  { href: '/terms', key: 'nav.terms' },
+  { href: '/privacy', key: 'nav.privacy' },
+  { href: '/contact', key: 'nav.contact' },
+] as const;
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -72,16 +72,16 @@ export default function SiteHeader() {
         <button
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          aria-label="Menu"
+          aria-label={t('nav.menu')}
           className="flex items-center gap-1 px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-800"
         >
           {open ? <X size={20} /> : <Menu size={20} />}
-          <span className="text-sm font-medium">Menu</span>
+          <span className="text-sm font-medium">{t('nav.menu')}</span>
         </button>
       </div>
       {open && (
         <nav
-          aria-label="Main menu"
+          aria-label={t('nav.mainMenu')}
           className="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900"
         >
           <div className="max-w-5xl mx-auto px-4 py-3 grid grid-cols-2 sm:grid-cols-3 gap-1">
@@ -92,7 +92,7 @@ export default function SiteHeader() {
                 onClick={() => setOpen(false)}
                 className="px-3 py-3 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-sm"
               >
-                {l.label}
+                {t(l.key)}
               </Link>
             ))}
           </div>
@@ -138,7 +138,9 @@ export default function SiteHeader() {
             </select>
           </div>
           <div className="max-w-5xl mx-auto px-4 pb-4 flex flex-wrap items-center gap-2">
-            <span className="text-sm text-gray-500 dark:text-gray-400 mr-1">Accessibility:</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400 mr-1">
+              {t('a11y.title')}:
+            </span>
             <button
               onClick={() => setHighContrast(!highContrast)}
               aria-pressed={highContrast}
@@ -148,7 +150,7 @@ export default function SiteHeader() {
                   : 'border-gray-300 dark:border-gray-700'
               }`}
             >
-              High contrast
+              {t('a11y.highContrast')}
             </button>
             <button
               onClick={() => setLargeText(!largeText)}
@@ -159,7 +161,7 @@ export default function SiteHeader() {
                   : 'border-gray-300 dark:border-gray-700'
               }`}
             >
-              Larger text
+              {t('a11y.largerText')}
             </button>
             <button
               onClick={() => setReducedMotion(!reducedMotion)}
@@ -170,13 +172,13 @@ export default function SiteHeader() {
                   : 'border-gray-300 dark:border-gray-700'
               }`}
             >
-              Reduce motion
+              {t('a11y.reduceMotion')}
             </button>
           </div>
           <div className="max-w-5xl mx-auto px-4 pb-4 text-sm">
             {me.data?.user ? (
               <span className="text-gray-600 dark:text-gray-400">
-                Signed in as{' '}
+                {t('nav.signedInAs')}{' '}
                 <Link
                   href="/account"
                   onClick={() => setOpen(false)}
@@ -186,7 +188,7 @@ export default function SiteHeader() {
                 </Link>{' '}
                 ·{' '}
                 <Link href="/account/logout" onClick={() => setOpen(false)} className="underline">
-                  Sign out
+                  {t('nav.signOut')}
                 </Link>
               </span>
             ) : (
@@ -195,7 +197,7 @@ export default function SiteHeader() {
                 onClick={() => setOpen(false)}
                 className="underline text-indigo-600 dark:text-indigo-400"
               >
-                Sign in
+                {t('nav.signIn')}
               </Link>
             )}
           </div>

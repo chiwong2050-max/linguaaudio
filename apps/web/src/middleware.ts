@@ -1,29 +1,33 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { LOCALES } from './lib/i18n';
-
-const LOCALE_SET = new Set<string>(LOCALES);
+import { isLocale, localeFromPathname, stripLocale } from './lib/i18n';
 
 /**
  * Language-prefixed URLs: /es/radio/au serves the same page as /radio/au with
- * the Spanish interface. The locale is stored in a cookie so the client
- * LocaleContext picks it up, and hreflang alternates point at these prefixes.
+ * the Spanish interface. The locale is passed to the app as the x-la-locale
+ * header (and stored in a cookie so later unprefixed visits keep it), and
+ * hreflang alternates point at these prefixes.
  */
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const requestHeaders = new Headers(request.headers);
 
-  // Detect a locale prefix: /es/..., /fr/...
-  const match = pathname.match(/^\/([a-z]{2})(\/|$)/i);
-  if (match && LOCALE_SET.has(match[1].toLowerCase())) {
-    const locale = match[1].toLowerCase();
-    const rest = pathname.slice(match[0].length) || '/';
+  const fromUrl = localeFromPathname(pathname);
+  const fromCookie = request.cookies.get('la-locale')?.value;
+  const locale = fromUrl || (fromCookie && isLocale(fromCookie) ? fromCookie : 'en');
+  requestHeaders.set('x-la-locale', locale);
+
+  if (fromUrl) {
     const url = request.nextUrl.clone();
-    url.pathname = rest;
-    const res = NextResponse.rewrite(url);
-    res.cookies.set('la-locale', locale, { path: '/', maxAge: 31536000, sameSite: 'lax' });
+    url.pathname = stripLocale(pathname);
+    const res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    res.cookies.set('la-locale', fromUrl, { path: '/', maxAge: 31536000, sameSite: 'lax' });
+    res.headers.set('Content-Language', fromUrl);
     return res;
   }
 
-  return NextResponse.next();
+  const res = NextResponse.next({ request: { headers: requestHeaders } });
+  res.headers.set('Content-Language', locale);
+  return res;
 }
 
 export const config = {

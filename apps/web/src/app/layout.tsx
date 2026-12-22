@@ -6,6 +6,8 @@ import BottomPlayer from '@/components/BottomPlayer';
 import FeedbackForm from '@/components/FeedbackForm';
 import { PlayerProvider } from '@/components/PlayerContext';
 import { SITE_URL, SITE_NAME, SITE_IMAGE_URL, SITE_IMAGE_ALT, urlFor } from '@/lib/site';
+import { getRequestLocale } from '@/lib/request-locale';
+import { dirFor, t } from '@/lib/i18n';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -42,7 +44,27 @@ export const viewport: Viewport = {
   themeColor: '#4f46e5',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+const footerLinks = [
+  ['/browse', 'footer.browseStations'],
+  ['/radio', 'footer.radioByCountry'],
+  ['/genre', 'footer.radioByGenre'],
+  ['/language', 'footer.radioByLanguage'],
+  ['/stories', 'nav.stories'],
+  ['/podcasts', 'nav.podcasts'],
+  ['/kindness', 'nav.kindness'],
+  ['/library', 'nav.library'],
+  ['/faq', 'nav.faq'],
+  ['/about', 'nav.about'],
+  ['/terms', 'footer.terms'],
+  ['/privacy', 'footer.privacy'],
+  ['/contact', 'nav.contact'],
+  ['/accessibility', 'nav.accessibility'],
+  ['/credits', 'nav.credits'],
+] as const;
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getRequestLocale();
+
   const websiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -62,7 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
       <body className="bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen flex flex-col">
         <script
           type="application/ld+json"
@@ -72,19 +94,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
-        <Providers>
+        <Providers initialLocale={locale}>
           <PlayerProvider>
             <a
               href="#main"
               className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded"
             >
-              Skip to main content
+              {t(locale, 'a11y.skipMain')}
             </a>
             <a
               href="#player"
               className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded"
             >
-              Skip to player
+              {t(locale, 'a11y.skipPlayer')}
             </a>
             <SiteHeader />
             <main id="main" className="flex-1 pb-32">
@@ -94,106 +116,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
                 <FeedbackForm />
                 <nav aria-label="Footer" className="grid grid-cols-2 sm:grid-cols-3 gap-1 text-sm">
-                  <a
-                    href="/browse"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Browse stations
-                  </a>
-                  <a
-                    href="/radio"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Radio by country
-                  </a>
-                  <a
-                    href="/genre"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Radio by genre
-                  </a>
-                  <a
-                    href="/language"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Radio by language
-                  </a>
-                  <a
-                    href="/stories"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Stories
-                  </a>
-                  <a
-                    href="/podcasts"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Podcasts
-                  </a>
-                  <a
-                    href="/kindness"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Kindness corner
-                  </a>
-                  <a
-                    href="/library"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    My library
-                  </a>
-                  <a
-                    href="/faq"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    FAQ
-                  </a>
-                  <a
-                    href="/about"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    About
-                  </a>
-                  <a
-                    href="/terms"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Terms of Use
-                  </a>
-                  <a
-                    href="/privacy"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Privacy Policy
-                  </a>
-                  <a
-                    href="/contact"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Contact
-                  </a>
-                  <a
-                    href="/accessibility"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Accessibility
-                  </a>
-                  <a
-                    href="/credits"
-                    className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
-                  >
-                    Data sources and credits
-                  </a>
+                  {footerLinks.map(([href, key]) => (
+                    <a
+                      key={href}
+                      href={href}
+                      className="underline hover:text-indigo-600 dark:hover:text-indigo-400 py-1"
+                    >
+                      {t(locale, key)}
+                    </a>
+                  ))}
                 </nav>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Lingua Audio links to publicly available streams and feeds. We do not host
-                  copyrighted audio. See our{' '}
+                  {t(locale, 'footer.disclaimer')}{' '}
                   <a href="/credits" className="underline">
-                    data sources and credits
+                    {t(locale, 'nav.credits')}
                   </a>{' '}
-                  and{' '}
+                  ·{' '}
                   <a href="/faq" className="underline">
-                    FAQ
+                    {t(locale, 'nav.faq')}
                   </a>
                   .
                 </p>

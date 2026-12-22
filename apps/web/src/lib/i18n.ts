@@ -26,6 +26,29 @@ export function dirFor(locale: string): 'ltr' | 'rtl' {
   return RTL_LOCALES.includes(locale as Locale) ? 'rtl' : 'ltr';
 }
 
+/** Locale prefix in a URL pathname, e.g. '/es/radio' → 'es'. */
+export function localeFromPathname(pathname: string): Locale | null {
+  const match = pathname.match(/^\/([a-z]{2})(?:\/|$)/i);
+  if (!match) return null;
+  const code = match[1].toLowerCase();
+  return isLocale(code) ? code : null;
+}
+
+/** Remove a locale prefix from a pathname: '/es/radio' → '/radio'. */
+export function stripLocale(pathname: string): string {
+  const locale = localeFromPathname(pathname);
+  if (!locale) return pathname || '/';
+  const rest = pathname.slice(locale.length + 1);
+  return rest.startsWith('/') ? rest || '/' : `/${rest}`;
+}
+
+/** Add a locale prefix to a pathname; English stays unprefixed. */
+export function localePath(locale: Locale, pathname: string): string {
+  const clean = stripLocale(pathname);
+  if (locale === 'en') return clean;
+  return clean === '/' ? `/${locale}` : `/${locale}${clean}`;
+}
+
 type Dict = Record<string, string>;
 
 const en: Dict = {
@@ -106,6 +129,120 @@ const en: Dict = {
   'common.error': 'Something went wrong. Please try again.',
   'common.popular': 'Most popular',
   'common.report': 'Report a problem',
+  'nav.browse': 'Browse',
+  'nav.mainMenu': 'Main menu',
+  'a11y.title': 'Accessibility',
+  'a11y.highContrast': 'High contrast',
+  'a11y.largerText': 'Larger text',
+  'a11y.reduceMotion': 'Reduce motion',
+  'a11y.skipMain': 'Skip to main content',
+  'a11y.skipPlayer': 'Skip to player',
+  'footer.browseStations': 'Browse stations',
+  'footer.radioByCountry': 'Radio by country',
+  'footer.radioByGenre': 'Radio by genre',
+  'footer.radioByLanguage': 'Radio by language',
+  'footer.terms': 'Terms of Use',
+  'footer.privacy': 'Privacy Policy',
+  'footer.disclaimer':
+    'Lingua Audio links to publicly available streams and feeds. We do not host copyrighted audio.',
+  'home.h1': 'Listen to the world, free',
+  'home.lead': 'Live radio, public-domain stories and podcasts. Family-friendly and easy to use.',
+  'home.stationsListed': '{count} stations listed.',
+  'home.startListening': 'Start listening',
+  'home.loadingStations': 'Loading stations…',
+  'home.noStations': 'No stations yet — they will appear after the first import.',
+  'home.noStationsInLanguage': 'No stations found in your language yet.',
+  'home.browseCountry': 'Browse by country',
+  'home.allCountries': 'All countries and continents',
+  'home.browseGenre': 'Browse by genre',
+  'home.allGenres': 'All genres',
+  'home.browseLanguage': 'Browse by language',
+  'home.allLanguages': 'All languages',
+  'home.storiesCardTitle': 'Stories to listen to',
+  'home.storiesCardText': 'Free public-domain audiobooks from LibriVox, read by volunteers.',
+  'home.podcastsCardTitle': 'Podcasts',
+  'home.podcastsCardText': 'Shows from open public feeds, with full source credit.',
+  'home.kindnessTitle': 'Kindness corner',
+  'home.kindnessText':
+    'Short kind reflections and calm listening, gathered in one gentle place.',
+  'home.visitKindness': 'Visit the Kindness corner',
+  'search.aria': 'Search stations',
+  'search.voice': 'Search by voice',
+  'search.listening': 'Listening…',
+  'search.voiceUnsupported':
+    'Voice input is not supported in this browser. Please type your search.',
+  'station.unknownCountry': 'Unknown',
+  'station.addFavourite': 'Add to favourites',
+  'station.removeFavourite': 'Remove from favourites',
+  'feedback.title': 'Report a problem / Suggest an idea',
+  'feedback.problem': 'Problem',
+  'feedback.idea': 'Idea',
+  'feedback.placeholder': "Tell us what happened or what you'd like to see",
+  'feedback.email': 'Your email (optional — only used to reply to you)',
+  'feedback.emailAria': 'Your email (optional, only used to reply)',
+  'feedback.send': 'Send',
+  'feedback.sending': 'Sending…',
+  'feedback.thanks': 'Thanks, we got it. We read every note.',
+  'feedback.error': 'Sorry, sending failed. Your text is still here — please try again.',
+  'player.audioPlayer': 'Audio player',
+  'player.buffering': 'Buffering…',
+  'player.playing': 'Playing',
+  'player.paused': 'Paused',
+  'player.tryAnother': 'Try another station',
+  'player.dismissError': 'Dismiss error',
+  'player.similarSuggest': 'Or try one of these similar stations:',
+  'player.remaining': 'remaining',
+  'player.minutes': 'minutes',
+  'player.cancelTimer': 'Cancel timer',
+  'player.shortcuts': 'Keyboard shortcuts',
+  'player.closeShortcuts': 'Close shortcuts',
+  'player.playPause': 'Play / pause',
+  'player.muteUnmute': 'Mute / unmute',
+  'player.volumeUpDown': 'Volume up / down',
+  'player.shortcutsIgnored': 'Shortcuts are ignored while typing in a text field.',
+  'home.aboutTitle': 'What is Lingua Audio?',
+  'home.aboutBody':
+    'Lingua Audio is a free website for listening to the world while you learn a language. It gathers three kinds of audio in one place: live radio stations from many countries, public-domain audiobook stories read by volunteers, and podcasts from open public feeds. There is nothing to buy and nothing to install — you open the site, press play, and listen in your browser.',
+  'home.onePlaceTitle': 'Free radio, stories and podcasts in one place',
+  'home.onePlaceBody':
+    'Live radio shows how a language is really spoken today: news bulletins, talk shows, sport and music. Stories are slower and clearly narrated, which helps when you are still building vocabulary. Podcasts sit in between, with real conversations on topics you choose. Because the audio comes from the original broadcasters and publishers, you hear genuine voices and accents from around the world instead of a single scripted course.',
+  'home.chooseTitle': 'How to choose a language and a level',
+  'home.chooseBody':
+    'Start with the browse sections. Browse by language shows which languages have stations, and Browse by country sorts them by where they broadcast, so you can choose a familiar accent or a completely new one. You do not need to be fluent to begin. If live radio feels too fast, pick something gentler — a narrated story, or a music or talk station rather than the news. Stories and podcasts include playback controls from 0.75x to 2x, so you can slow a passage down, pause, repeat it, and continue exactly where you left off.',
+  'home.howTitle': 'How to use it, step by step',
+  'home.howStep1':
+    'Pick a language, country or genre from the browse sections, or type in the search box at the top.',
+  'home.howStep2': 'Choose a radio station, a story or a podcast from the list.',
+  'home.howStep3':
+    'Press play — the player stays at the bottom of the screen while you keep browsing.',
+  'home.howStep4':
+    'Tap the heart to save anything you like. Favourites stay on your device, and signing in syncs them across devices.',
+  'home.howStep5':
+    'Come back any time; your saved and recently played items are waiting in My library.',
+  'home.whoTitle': 'Who Lingua Audio helps',
+  'home.whoBody':
+    'It is built for anyone who wants to hear a language as it is really used: students revising for exams, people who have moved to a new country, travellers preparing for a trip, families raising bilingual children, and teachers looking for authentic listening material for a class. It also suits anyone who simply wants calm, family-friendly listening from around the world. You do not need an account to start, and it works on phones, tablets and computers.',
+  'home.faqTitle': 'Frequently asked questions',
+  'home.faqMore': 'More questions and answers are on the',
+  'home.faqMoreLink': 'FAQ page',
+  'home.faqQ1': 'Is Lingua Audio free?',
+  'home.faqA1':
+    'Yes. Lingua Audio is free to use, and you do not need an account to start listening.',
+  'home.faqQ2': 'What can I listen to?',
+  'home.faqA2':
+    'Three things: live radio stations from around the world, public-domain audiobook stories from LibriVox, and podcasts from public RSS feeds.',
+  'home.faqQ3': 'Do you host the audio?',
+  'home.faqA3':
+    'No. We link to public radio streams, LibriVox public-domain audiobooks and podcasts’ own public feeds, so the audio always streams from the original publisher.',
+  'home.faqQ4': 'Do I need an account?',
+  'home.faqA4':
+    'No. Favourites, recently played and playlists work without signing in — they are saved on your device. Signing in (email or Google) syncs them across devices.',
+  'home.faqQ5': 'Can I slow down or speed up playback?',
+  'home.faqA5':
+    'Yes. Stories and podcasts play from 0.75x to 2x, and your position is saved so you can continue where you left off.',
+  'home.faqQ6': 'Does it work on a phone?',
+  'home.faqA6':
+    'Yes — the site is designed mobile-first and works on phones, tablets and desktops.',
 };
 
 const translations: Record<Locale, Dict> = {
@@ -188,6 +325,125 @@ const translations: Record<Locale, Dict> = {
     'common.error': 'Algo salió mal. Inténtalo de nuevo.',
     'common.popular': 'Más populares',
     'common.report': 'Informar de un problema',
+    'nav.browse': 'Explorar',
+    'nav.mainMenu': 'Menú principal',
+    'a11y.title': 'Accesibilidad',
+    'a11y.highContrast': 'Alto contraste',
+    'a11y.largerText': 'Texto más grande',
+    'a11y.reduceMotion': 'Reducir movimiento',
+    'a11y.skipMain': 'Saltar al contenido principal',
+    'a11y.skipPlayer': 'Saltar al reproductor',
+    'footer.browseStations': 'Explorar emisoras',
+    'footer.radioByCountry': 'Radio por país',
+    'footer.radioByGenre': 'Radio por género',
+    'footer.radioByLanguage': 'Radio por idioma',
+    'footer.terms': 'Términos de uso',
+    'footer.privacy': 'Política de privacidad',
+    'footer.disclaimer':
+      'Lingua Audio enlaza a transmisiones y fuentes disponibles públicamente. No alojamos audio con derechos de autor.',
+    'home.h1': 'Escucha el mundo, gratis',
+    'home.lead':
+      'Radio en directo, historias de dominio público y pódcasts. Para toda la familia y fácil de usar.',
+    'home.stationsListed': '{count} emisoras en la lista.',
+    'home.startListening': 'Empieza a escuchar',
+    'home.loadingStations': 'Cargando emisoras…',
+    'home.noStations': 'Aún no hay emisoras: aparecerán tras la primera importación.',
+    'home.noStationsInLanguage': 'Aún no se han encontrado emisoras en tu idioma.',
+    'home.browseCountry': 'Explorar por país',
+    'home.allCountries': 'Todos los países y continentes',
+    'home.browseGenre': 'Explorar por género',
+    'home.allGenres': 'Todos los géneros',
+    'home.browseLanguage': 'Explorar por idioma',
+    'home.allLanguages': 'Todos los idiomas',
+    'home.storiesCardTitle': 'Historias para escuchar',
+    'home.storiesCardText':
+      'Audiolibros de dominio público de LibriVox, leídos por voluntarios.',
+    'home.podcastsCardTitle': 'Pódcasts',
+    'home.podcastsCardText':
+      'Programas de fuentes públicas abiertas, con crédito completo de la fuente.',
+    'home.kindnessTitle': 'Rincón de amabilidad',
+    'home.kindnessText':
+      'Breves reflexiones amables y escucha tranquila, reunidas en un solo lugar.',
+    'home.visitKindness': 'Visitar el Rincón de amabilidad',
+    'search.aria': 'Buscar emisoras',
+    'search.voice': 'Buscar por voz',
+    'search.listening': 'Escuchando…',
+    'search.voiceUnsupported':
+      'La entrada de voz no es compatible con este navegador. Escribe tu búsqueda.',
+    'station.unknownCountry': 'Desconocido',
+    'station.addFavourite': 'Añadir a favoritos',
+    'station.removeFavourite': 'Quitar de favoritos',
+    'feedback.title': 'Informar de un problema / Sugerir una idea',
+    'feedback.problem': 'Problema',
+    'feedback.idea': 'Idea',
+    'feedback.placeholder': 'Cuéntanos qué pasó o qué te gustaría ver',
+    'feedback.email': 'Tu correo (opcional: solo para responderte)',
+    'feedback.emailAria': 'Tu correo (opcional, solo para responder)',
+    'feedback.send': 'Enviar',
+    'feedback.sending': 'Enviando…',
+    'feedback.thanks': 'Gracias, lo hemos recibido. Leemos todas las notas.',
+    'feedback.error':
+      'Lo sentimos, el envío falló. Tu texto sigue aquí; inténtalo de nuevo.',
+    'player.audioPlayer': 'Reproductor de audio',
+    'player.buffering': 'Cargando…',
+    'player.playing': 'Reproduciendo',
+    'player.paused': 'En pausa',
+    'player.tryAnother': 'Probar otra emisora',
+    'player.dismissError': 'Descartar error',
+    'player.similarSuggest': 'O prueba una de estas emisoras similares:',
+    'player.remaining': 'restante',
+    'player.minutes': 'minutos',
+    'player.cancelTimer': 'Cancelar temporizador',
+    'player.shortcuts': 'Atajos de teclado',
+    'player.closeShortcuts': 'Cerrar atajos',
+    'player.playPause': 'Reproducir / pausar',
+    'player.muteUnmute': 'Silenciar / activar sonido',
+    'player.volumeUpDown': 'Subir / bajar volumen',
+    'player.shortcutsIgnored':
+      'Los atajos se ignoran mientras escribes en un campo de texto.',
+    'home.aboutTitle': '¿Qué es Lingua Audio?',
+    'home.aboutBody':
+      'Lingua Audio es un sitio web gratuito para escuchar el mundo mientras aprendes un idioma. Reúne tres tipos de audio en un solo lugar: emisoras de radio en directo de muchos países, historias de audiolibros de dominio público leídas por voluntarios y pódcasts de fuentes públicas abiertas. No hay nada que comprar ni que instalar: abres el sitio, pulsas reproducir y escuchas en tu navegador.',
+    'home.onePlaceTitle': 'Radio, historias y pódcasts gratis en un solo lugar',
+    'home.onePlaceBody':
+      'La radio en directo muestra cómo se habla realmente un idioma hoy: boletines de noticias, programas de debate, deportes y música. Las historias son más lentas y están narradas con claridad, lo que ayuda cuando aún estás ampliando vocabulario. Los pódcasts quedan en medio, con conversaciones reales sobre temas que tú eliges. Como el audio viene de las emisoras y editoriales originales, escuchas voces y acentos auténticos de todo el mundo en lugar de un único curso guionizado.',
+    'home.chooseTitle': 'Cómo elegir un idioma y un nivel',
+    'home.chooseBody':
+      'Empieza por las secciones de exploración. Explorar por idioma muestra qué idiomas tienen emisoras, y Explorar por país las ordena según dónde emiten, así puedes elegir un acento familiar o uno completamente nuevo. No necesitas hablar con fluidez para empezar. Si la radio en directo te parece demasiado rápida, elige algo más tranquilo: una historia narrada o una emisora de música o de conversación en lugar de las noticias. Las historias y los pódcasts incluyen controles de reproducción de 0,75x a 2x, para que puedas ralentizar un pasaje, pausarlo, repetirlo y continuar exactamente donde lo dejaste.',
+    'home.howTitle': 'Cómo usarlo, paso a paso',
+    'home.howStep1':
+      'Elige un idioma, un país o un género en las secciones de exploración, o escribe en el cuadro de búsqueda de arriba.',
+    'home.howStep2': 'Elige una emisora de radio, una historia o un pódcast de la lista.',
+    'home.howStep3':
+      'Pulsa reproducir: el reproductor se queda abajo en la pantalla mientras sigues explorando.',
+    'home.howStep4':
+      'Toca el corazón para guardar lo que te guste. Los favoritos se quedan en tu dispositivo, y al iniciar sesión se sincronizan entre dispositivos.',
+    'home.howStep5':
+      'Vuelve cuando quieras; tus elementos guardados y escuchados recientemente te esperan en Mi biblioteca.',
+    'home.whoTitle': 'A quién ayuda Lingua Audio',
+    'home.whoBody':
+      'Está pensado para cualquiera que quiera escuchar un idioma tal como se usa de verdad: estudiantes que repasan para exámenes, personas que se han mudado a otro país, viajeros que preparan un viaje, familias que crían hijos bilingües y docentes que buscan material auténtico de escucha para una clase. También encaja con quien solo quiere una escucha tranquila y familiar de todo el mundo. No necesitas cuenta para empezar, y funciona en móviles, tabletas y ordenadores.',
+    'home.faqTitle': 'Preguntas frecuentes',
+    'home.faqMore': 'Hay más preguntas y respuestas en la',
+    'home.faqMoreLink': 'página de preguntas frecuentes',
+    'home.faqQ1': '¿Lingua Audio es gratis?',
+    'home.faqA1':
+      'Sí. Lingua Audio es gratis y no necesitas cuenta para empezar a escuchar.',
+    'home.faqQ2': '¿Qué puedo escuchar?',
+    'home.faqA2':
+      'Tres cosas: emisoras de radio en directo de todo el mundo, historias de audiolibros de dominio público de LibriVox y pódcasts de fuentes RSS públicas.',
+    'home.faqQ3': '¿Alojáis el audio?',
+    'home.faqA3':
+      'No. Enlazamos a transmisiones públicas de radio, audiolibros de dominio público de LibriVox y las fuentes públicas de los propios pódcasts, así que el audio siempre se transmite desde el editor original.',
+    'home.faqQ4': '¿Necesito una cuenta?',
+    'home.faqA4':
+      'No. Los favoritos, lo escuchado recientemente y las listas funcionan sin iniciar sesión: se guardan en tu dispositivo. Al iniciar sesión (correo o Google) se sincronizan entre dispositivos.',
+    'home.faqQ5': '¿Puedo ralentizar o acelerar la reproducción?',
+    'home.faqA5':
+      'Sí. Las historias y los pódcasts se reproducen de 0,75x a 2x, y tu posición se guarda para que continúes donde lo dejaste.',
+    'home.faqQ6': '¿Funciona en un teléfono?',
+    'home.faqA6':
+      'Sí: el sitio está diseñado primero para móviles y funciona en teléfonos, tabletas y ordenadores.',
   },
   fr: {
     'nav.radio': 'Radio',
@@ -267,6 +523,128 @@ const translations: Record<Locale, Dict> = {
     'common.error': 'Une erreur est survenue. Veuillez réessayer.',
     'common.popular': 'Les plus populaires',
     'common.report': 'Signaler un problème',
+    'nav.browse': 'Parcourir',
+    'nav.mainMenu': 'Menu principal',
+    'a11y.title': 'Accessibilité',
+    'a11y.highContrast': 'Contraste élevé',
+    'a11y.largerText': 'Texte plus grand',
+    'a11y.reduceMotion': 'Réduire les animations',
+    'a11y.skipMain': 'Aller au contenu principal',
+    'a11y.skipPlayer': 'Aller au lecteur',
+    'footer.browseStations': 'Parcourir les stations',
+    'footer.radioByCountry': 'Radio par pays',
+    'footer.radioByGenre': 'Radio par genre',
+    'footer.radioByLanguage': 'Radio par langue',
+    'footer.terms': "Conditions d'utilisation",
+    'footer.privacy': 'Politique de confidentialité',
+    'footer.disclaimer':
+      "Lingua Audio renvoie vers des flux et des sources publiquement disponibles. Nous n'hébergeons pas d'audio protégé par le droit d'auteur.",
+    'home.h1': 'Écoutez le monde, gratuitement',
+    'home.lead':
+      'Radio en direct, histoires du domaine public et podcasts. Pour toute la famille et facile à utiliser.',
+    'home.stationsListed': '{count} stations répertoriées.',
+    'home.startListening': "Commencer l'écoute",
+    'home.loadingStations': 'Chargement des stations…',
+    'home.noStations':
+      'Pas encore de stations — elles apparaîtront après la première importation.',
+    'home.noStationsInLanguage': "Aucune station trouvée dans votre langue pour l'instant.",
+    'home.browseCountry': 'Parcourir par pays',
+    'home.allCountries': 'Tous les pays et continents',
+    'home.browseGenre': 'Parcourir par genre',
+    'home.allGenres': 'Tous les genres',
+    'home.browseLanguage': 'Parcourir par langue',
+    'home.allLanguages': 'Toutes les langues',
+    'home.storiesCardTitle': 'Histoires à écouter',
+    'home.storiesCardText':
+      'Livres audio du domaine public de LibriVox, lus par des bénévoles.',
+    'home.podcastsCardTitle': 'Podcasts',
+    'home.podcastsCardText':
+      'Émissions issues de flux publics ouverts, avec la source complète créditée.',
+    'home.kindnessTitle': 'Coin de la gentillesse',
+    'home.kindnessText':
+      'De courtes réflexions bienveillantes et une écoute apaisante, réunies dans un seul endroit doux.',
+    'home.visitKindness': 'Visiter le Coin de la gentillesse',
+    'search.aria': 'Rechercher des stations',
+    'search.voice': 'Rechercher par la voix',
+    'search.listening': 'Écoute…',
+    'search.voiceUnsupported':
+      "La saisie vocale n'est pas prise en charge par ce navigateur. Veuillez saisir votre recherche.",
+    'station.unknownCountry': 'Inconnu',
+    'station.addFavourite': 'Ajouter aux favoris',
+    'station.removeFavourite': 'Retirer des favoris',
+    'feedback.title': 'Signaler un problème / Suggérer une idée',
+    'feedback.problem': 'Problème',
+    'feedback.idea': 'Idée',
+    'feedback.placeholder':
+      "Dites-nous ce qui s'est passé ou ce que vous aimeriez voir",
+    'feedback.email':
+      'Votre e-mail (facultatif — utilisé uniquement pour vous répondre)',
+    'feedback.emailAria': 'Votre e-mail (facultatif, utilisé uniquement pour répondre)',
+    'feedback.send': 'Envoyer',
+    'feedback.sending': 'Envoi…',
+    'feedback.thanks': 'Merci, bien reçu. Nous lisons chaque message.',
+    'feedback.error':
+      "Désolé, l'envoi a échoué. Votre texte est toujours là — veuillez réessayer.",
+    'player.audioPlayer': 'Lecteur audio',
+    'player.buffering': 'Mise en mémoire…',
+    'player.playing': 'Lecture en cours',
+    'player.paused': 'En pause',
+    'player.tryAnother': 'Essayer une autre station',
+    'player.dismissError': "Fermer l'erreur",
+    'player.similarSuggest': 'Ou essayez une de ces stations similaires :',
+    'player.remaining': 'restant',
+    'player.minutes': 'minutes',
+    'player.cancelTimer': 'Annuler la minuterie',
+    'player.shortcuts': 'Raccourcis clavier',
+    'player.closeShortcuts': 'Fermer les raccourcis',
+    'player.playPause': 'Lecture / pause',
+    'player.muteUnmute': 'Couper / rétablir le son',
+    'player.volumeUpDown': 'Monter / baisser le volume',
+    'player.shortcutsIgnored':
+      'Les raccourcis sont ignorés pendant la saisie dans un champ de texte.',
+    'home.aboutTitle': "Qu'est-ce que Lingua Audio ?",
+    'home.aboutBody':
+      "Lingua Audio est un site gratuit pour écouter le monde tout en apprenant une langue. Il réunit trois types d'audio au même endroit : des stations de radio en direct de nombreux pays, des histoires de livres audio du domaine public lues par des bénévoles et des podcasts issus de flux publics ouverts. Rien à acheter, rien à installer : vous ouvrez le site, appuyez sur lecture et écoutez dans votre navigateur.",
+    'home.onePlaceTitle': 'Radio, histoires et podcasts gratuits au même endroit',
+    'home.onePlaceBody':
+      "La radio en direct montre comment une langue se parle vraiment aujourd'hui : bulletins d'information, débats, sport et musique. Les histoires sont plus lentes et clairement narrées, ce qui aide quand vous enrichissez encore votre vocabulaire. Les podcasts se situent entre les deux, avec de vraies conversations sur les sujets que vous choisissez. Comme l'audio vient des diffuseurs et éditeurs d'origine, vous entendez de vraies voix et de vrais accents du monde entier plutôt qu'un cours unique scénarisé.",
+    'home.chooseTitle': 'Comment choisir une langue et un niveau',
+    'home.chooseBody':
+      "Commencez par les sections de navigation. Parcourir par langue montre quelles langues ont des stations, et Parcourir par pays les classe selon leur lieu de diffusion, pour choisir un accent familier ou totalement nouveau. Pas besoin d'être bilingue pour commencer. Si la radio en direct vous semble trop rapide, choisissez plus doux : une histoire narrée, ou une station de musique ou de discussion plutôt que les infos. Les histoires et les podcasts offrent des contrôles de 0,75x à 2x : vous pouvez ralentir un passage, le mettre en pause, le répéter et reprendre exactement où vous en étiez.",
+    'home.howTitle': 'Comment l’utiliser, étape par étape',
+    'home.howStep1':
+      'Choisissez une langue, un pays ou un genre dans les sections de navigation, ou tapez dans la case de recherche en haut.',
+    'home.howStep2': 'Choisissez une station de radio, une histoire ou un podcast dans la liste.',
+    'home.howStep3':
+      'Appuyez sur lecture : le lecteur reste en bas de l’écran pendant que vous continuez à naviguer.',
+    'home.howStep4':
+      'Touchez le cœur pour enregistrer ce qui vous plaît. Les favoris restent sur votre appareil, et la connexion les synchronise entre appareils.',
+    'home.howStep5':
+      'Revenez quand vous voulez ; vos éléments enregistrés et récemment écoutés vous attendent dans Ma bibliothèque.',
+    'home.whoTitle': 'À qui Lingua Audio est utile',
+    'home.whoBody':
+      "Il est conçu pour toute personne qui veut entendre une langue telle qu'elle est réellement parlée : élèves révisant des examens, personnes installées dans un nouveau pays, voyageurs préparant un séjour, familles élevant des enfants bilingues et enseignants cherchant des documents d'écoute authentiques pour une classe. Il convient aussi à qui veut simplement une écoute calme et familiale du monde entier. Aucun compte n'est nécessaire pour commencer, et cela fonctionne sur téléphone, tablette et ordinateur.",
+    'home.faqTitle': 'Questions fréquentes',
+    'home.faqMore': 'Plus de questions et réponses sur la',
+    'home.faqMoreLink': 'page FAQ',
+    'home.faqQ1': 'Lingua Audio est-il gratuit ?',
+    'home.faqA1':
+      'Oui. Lingua Audio est gratuit et vous n’avez pas besoin de compte pour commencer à écouter.',
+    'home.faqQ2': 'Que puis-je écouter ?',
+    'home.faqA2':
+      'Trois choses : des stations de radio en direct du monde entier, des histoires de livres audio du domaine public de LibriVox et des podcasts issus de flux RSS publics.',
+    'home.faqQ3': 'Hébergez-vous l’audio ?',
+    'home.faqA3':
+      'Non. Nous renvoyons vers des flux radio publics, des livres audio du domaine public de LibriVox et les flux publics des podcasts eux-mêmes : l’audio est toujours diffusé par l’éditeur d’origine.',
+    'home.faqQ4': 'Ai-je besoin d’un compte ?',
+    'home.faqA4':
+      'Non. Les favoris, les écoutes récentes et les listes fonctionnent sans connexion : ils sont enregistrés sur votre appareil. Se connecter (e-mail ou Google) les synchronise entre appareils.',
+    'home.faqQ5': 'Puis-je ralentir ou accélérer la lecture ?',
+    'home.faqA5':
+      'Oui. Les histoires et podcasts se lisent de 0,75x à 2x, et votre position est enregistrée pour reprendre là où vous vous êtes arrêté.',
+    'home.faqQ6': 'Est-ce que cela fonctionne sur téléphone ?',
+    'home.faqA6':
+      'Oui : le site est pensé d’abord pour le mobile et fonctionne sur téléphones, tablettes et ordinateurs.',
   },
   de: {
     'nav.radio': 'Radio',
@@ -346,6 +724,125 @@ const translations: Record<Locale, Dict> = {
     'common.error': 'Etwas ist schiefgelaufen. Bitte erneut versuchen.',
     'common.popular': 'Beliebteste',
     'common.report': 'Problem melden',
+    'nav.browse': 'Entdecken',
+    'nav.mainMenu': 'Hauptmenü',
+    'a11y.title': 'Barrierefreiheit',
+    'a11y.highContrast': 'Hoher Kontrast',
+    'a11y.largerText': 'Größerer Text',
+    'a11y.reduceMotion': 'Bewegung reduzieren',
+    'a11y.skipMain': 'Zum Hauptinhalt springen',
+    'a11y.skipPlayer': 'Zum Player springen',
+    'footer.browseStations': 'Sender entdecken',
+    'footer.radioByCountry': 'Radio nach Land',
+    'footer.radioByGenre': 'Radio nach Genre',
+    'footer.radioByLanguage': 'Radio nach Sprache',
+    'footer.terms': 'Nutzungsbedingungen',
+    'footer.privacy': 'Datenschutzerklärung',
+    'footer.disclaimer':
+      'Lingua Audio verlinkt öffentlich verfügbare Streams und Feeds. Wir hosten keine urheberrechtlich geschützten Audiodateien.',
+    'home.h1': 'Hör die Welt, kostenlos',
+    'home.lead':
+      'Live-Radio, Geschichten aus der Public Domain und Podcasts. Familienfreundlich und einfach zu bedienen.',
+    'home.stationsListed': '{count} Sender gelistet.',
+    'home.startListening': 'Jetzt hören',
+    'home.loadingStations': 'Sender werden geladen…',
+    'home.noStations': 'Noch keine Sender – sie erscheinen nach dem ersten Import.',
+    'home.noStationsInLanguage': 'Noch keine Sender in deiner Sprache gefunden.',
+    'home.browseCountry': 'Nach Land durchsuchen',
+    'home.allCountries': 'Alle Länder und Kontinente',
+    'home.browseGenre': 'Nach Genre durchsuchen',
+    'home.allGenres': 'Alle Genres',
+    'home.browseLanguage': 'Nach Sprache durchsuchen',
+    'home.allLanguages': 'Alle Sprachen',
+    'home.storiesCardTitle': 'Geschichten zum Zuhören',
+    'home.storiesCardText':
+      'Kostenlose Hörbücher aus der Public Domain von LibriVox, gelesen von Freiwilligen.',
+    'home.podcastsCardTitle': 'Podcasts',
+    'home.podcastsCardText':
+      'Sendungen aus offenen öffentlichen Feeds, mit vollständiger Quellenangabe.',
+    'home.kindnessTitle': 'Ecke der Freundlichkeit',
+    'home.kindnessText':
+      'Kurze freundliche Gedanken und ruhiges Zuhören, gesammelt an einem sanften Ort.',
+    'home.visitKindness': 'Die Ecke der Freundlichkeit besuchen',
+    'search.aria': 'Sender suchen',
+    'search.voice': 'Per Stimme suchen',
+    'search.listening': 'Hört zu…',
+    'search.voiceUnsupported':
+      'Spracheingabe wird in diesem Browser nicht unterstützt. Bitte tippe deine Suche ein.',
+    'station.unknownCountry': 'Unbekannt',
+    'station.addFavourite': 'Zu Favoriten hinzufügen',
+    'station.removeFavourite': 'Aus Favoriten entfernen',
+    'feedback.title': 'Problem melden / Idee vorschlagen',
+    'feedback.problem': 'Problem',
+    'feedback.idea': 'Idee',
+    'feedback.placeholder': 'Sag uns, was passiert ist oder was du dir wünschst',
+    'feedback.email': 'Deine E-Mail (optional – nur für unsere Antwort)',
+    'feedback.emailAria': 'Deine E-Mail (optional, nur für eine Antwort)',
+    'feedback.send': 'Senden',
+    'feedback.sending': 'Wird gesendet…',
+    'feedback.thanks': 'Danke, wir haben es erhalten. Wir lesen jede Nachricht.',
+    'feedback.error':
+      'Entschuldigung, das Senden ist fehlgeschlagen. Dein Text ist noch da – bitte versuche es erneut.',
+    'player.audioPlayer': 'Audioplayer',
+    'player.buffering': 'Wird geladen…',
+    'player.playing': 'Läuft',
+    'player.paused': 'Pausiert',
+    'player.tryAnother': 'Anderen Sender probieren',
+    'player.dismissError': 'Fehler schließen',
+    'player.similarSuggest': 'Oder probiere einen dieser ähnlichen Sender:',
+    'player.remaining': 'verbleibend',
+    'player.minutes': 'Minuten',
+    'player.cancelTimer': 'Timer abbrechen',
+    'player.shortcuts': 'Tastenkürzel',
+    'player.closeShortcuts': 'Tastenkürzel schließen',
+    'player.playPause': 'Abspielen / Pause',
+    'player.muteUnmute': 'Stumm / Ton an',
+    'player.volumeUpDown': 'Lautstärke erhöhen / senken',
+    'player.shortcutsIgnored':
+      'Tastenkürzel werden beim Tippen in einem Textfeld ignoriert.',
+    'home.aboutTitle': 'Was ist Lingua Audio?',
+    'home.aboutBody':
+      'Lingua Audio ist eine kostenlose Website, um die Welt zu hören, während du eine Sprache lernst. Sie vereint drei Arten von Audio an einem Ort: Live-Radiosender aus vielen Ländern, Hörbuchgeschichten aus der Public Domain, gelesen von Freiwilligen, und Podcasts aus offenen öffentlichen Feeds. Es gibt nichts zu kaufen und nichts zu installieren – du öffnest die Seite, drückst Play und hörst im Browser zu.',
+    'home.onePlaceTitle': 'Kostenloses Radio, Geschichten und Podcasts an einem Ort',
+    'home.onePlaceBody':
+      'Live-Radio zeigt, wie eine Sprache heute wirklich gesprochen wird: Nachrichten, Talkshows, Sport und Musik. Geschichten sind langsamer und klar erzählt, was hilft, wenn du noch deinen Wortschatz aufbaust. Podcasts liegen dazwischen, mit echten Gesprächen zu Themen, die du wählst. Weil das Audio von den ursprünglichen Sendern und Verlagen stammt, hörst du echte Stimmen und Akzente aus aller Welt statt eines einzigen geskripteten Kurses.',
+    'home.chooseTitle': 'Wie du eine Sprache und ein Niveau wählst',
+    'home.chooseBody':
+      'Beginne mit den Browse-Bereichen. Nach Sprache durchsuchen zeigt, welche Sprachen Sender haben, und Nach Land durchsuchen sortiert sie danach, wo sie senden – so wählst du einen vertrauten oder einen ganz neuen Akzent. Du musst nicht fließend sprechen, um anzufangen. Wenn dir Live-Radio zu schnell ist, nimm etwas Ruhigeres: eine erzählte Geschichte oder einen Musik- oder Talksender statt Nachrichten. Geschichten und Podcasts haben Wiedergabesteuerung von 0,75x bis 2x – du kannst eine Passage verlangsamen, pausieren, wiederholen und genau dort weitermachen, wo du aufgehört hast.',
+    'home.howTitle': 'So benutzt du es, Schritt für Schritt',
+    'home.howStep1':
+      'Wähle eine Sprache, ein Land oder ein Genre in den Browse-Bereichen oder tippe oben in das Suchfeld.',
+    'home.howStep2': 'Wähle einen Radiosender, eine Geschichte oder einen Podcast aus der Liste.',
+    'home.howStep3':
+      'Drücke Play – der Player bleibt unten auf dem Bildschirm, während du weiterstöberst.',
+    'home.howStep4':
+      'Tippe auf das Herz, um etwas zu speichern. Favoriten bleiben auf deinem Gerät, und mit Anmeldung werden sie geräteübergreifend synchronisiert.',
+    'home.howStep5':
+      'Komm jederzeit zurück; gespeicherte und zuletzt gehörte Inhalte warten in Meine Bibliothek.',
+    'home.whoTitle': 'Wem Lingua Audio hilft',
+    'home.whoBody':
+      'Es ist für alle gedacht, die eine Sprache so hören wollen, wie sie wirklich verwendet wird: Schülerinnen und Schüler, die für Prüfungen lernen, Menschen, die in ein neues Land gezogen sind, Reisende vor einer Reise, Familien mit zweisprachigen Kindern und Lehrkräfte, die authentisches Hörmaterial für den Unterricht suchen. Es passt auch zu allen, die einfach ruhiges, familienfreundliches Zuhören aus aller Welt möchten. Du brauchst kein Konto, um anzufangen, und es funktioniert auf Handy, Tablet und Computer.',
+    'home.faqTitle': 'Häufige Fragen',
+    'home.faqMore': 'Weitere Fragen und Antworten gibt es auf der',
+    'home.faqMoreLink': 'FAQ-Seite',
+    'home.faqQ1': 'Ist Lingua Audio kostenlos?',
+    'home.faqA1':
+      'Ja. Lingua Audio ist kostenlos, und du brauchst kein Konto, um zuzuhören.',
+    'home.faqQ2': 'Was kann ich hören?',
+    'home.faqA2':
+      'Drei Dinge: Live-Radiosender aus aller Welt, Hörbuchgeschichten aus der Public Domain von LibriVox und Podcasts aus öffentlichen RSS-Feeds.',
+    'home.faqQ3': 'Hostet ihr das Audio?',
+    'home.faqA3':
+      'Nein. Wir verlinken auf öffentliche Radiostreams, LibriVox-Hörbücher aus der Public Domain und die öffentlichen Feeds der Podcasts selbst – das Audio kommt immer vom ursprünglichen Anbieter.',
+    'home.faqQ4': 'Brauche ich ein Konto?',
+    'home.faqA4':
+      'Nein. Favoriten, zuletzt Gehörtes und Playlists funktionieren ohne Anmeldung – sie werden auf deinem Gerät gespeichert. Mit Anmeldung (E-Mail oder Google) werden sie geräteübergreifend synchronisiert.',
+    'home.faqQ5': 'Kann ich die Wiedergabe verlangsamen oder beschleunigen?',
+    'home.faqA5':
+      'Ja. Geschichten und Podcasts laufen von 0,75x bis 2x, und deine Position wird gespeichert, damit du dort weitermachen kannst, wo du aufgehört hast.',
+    'home.faqQ6': 'Funktioniert es auf dem Handy?',
+    'home.faqA6':
+      'Ja – die Seite ist mobil-first gestaltet und funktioniert auf Handys, Tablets und Desktops.',
   },
   pt: {
     'nav.radio': 'Rádio',
@@ -425,6 +922,125 @@ const translations: Record<Locale, Dict> = {
     'common.error': 'Algo correu mal. Tente novamente.',
     'common.popular': 'Mais populares',
     'common.report': 'Comunicar um problema',
+    'nav.browse': 'Explorar',
+    'nav.mainMenu': 'Menu principal',
+    'a11y.title': 'Acessibilidade',
+    'a11y.highContrast': 'Alto contraste',
+    'a11y.largerText': 'Texto maior',
+    'a11y.reduceMotion': 'Reduzir movimento',
+    'a11y.skipMain': 'Saltar para o conteúdo principal',
+    'a11y.skipPlayer': 'Saltar para o leitor',
+    'footer.browseStations': 'Explorar estações',
+    'footer.radioByCountry': 'Rádio por país',
+    'footer.radioByGenre': 'Rádio por género',
+    'footer.radioByLanguage': 'Rádio por idioma',
+    'footer.terms': 'Termos de utilização',
+    'footer.privacy': 'Política de privacidade',
+    'footer.disclaimer':
+      'A Lingua Audio liga a transmissões e fontes disponíveis publicamente. Não alojamos áudio protegido por direitos de autor.',
+    'home.h1': 'Ouve o mundo, grátis',
+    'home.lead':
+      'Rádio ao vivo, histórias de domínio público e podcasts. Para toda a família e fácil de usar.',
+    'home.stationsListed': '{count} estações listadas.',
+    'home.startListening': 'Começar a ouvir',
+    'home.loadingStations': 'A carregar estações…',
+    'home.noStations': 'Ainda sem estações — aparecerão após a primeira importação.',
+    'home.noStationsInLanguage': 'Ainda não foram encontradas estações no teu idioma.',
+    'home.browseCountry': 'Explorar por país',
+    'home.allCountries': 'Todos os países e continentes',
+    'home.browseGenre': 'Explorar por género',
+    'home.allGenres': 'Todos os géneros',
+    'home.browseLanguage': 'Explorar por idioma',
+    'home.allLanguages': 'Todos os idiomas',
+    'home.storiesCardTitle': 'Histórias para ouvir',
+    'home.storiesCardText':
+      'Audiolivros de domínio público da LibriVox, lidos por voluntários.',
+    'home.podcastsCardTitle': 'Podcasts',
+    'home.podcastsCardText':
+      'Programas de fontes públicas abertas, com o crédito completo da fonte.',
+    'home.kindnessTitle': 'Canto da gentileza',
+    'home.kindnessText':
+      'Pequenas reflexões gentis e escuta calma, reunidas num só lugar.',
+    'home.visitKindness': 'Visitar o Canto da gentileza',
+    'search.aria': 'Pesquisar estações',
+    'search.voice': 'Pesquisar por voz',
+    'search.listening': 'A ouvir…',
+    'search.voiceUnsupported':
+      'A entrada de voz não é suportada neste navegador. Escreve a tua pesquisa.',
+    'station.unknownCountry': 'Desconhecido',
+    'station.addFavourite': 'Adicionar aos favoritos',
+    'station.removeFavourite': 'Remover dos favoritos',
+    'feedback.title': 'Comunicar um problema / Sugerir uma ideia',
+    'feedback.problem': 'Problema',
+    'feedback.idea': 'Ideia',
+    'feedback.placeholder': 'Conta-nos o que aconteceu ou o que gostarias de ver',
+    'feedback.email': 'O teu email (opcional — usado só para te responder)',
+    'feedback.emailAria': 'O teu email (opcional, usado só para responder)',
+    'feedback.send': 'Enviar',
+    'feedback.sending': 'A enviar…',
+    'feedback.thanks': 'Obrigado, recebemos. Lemos todas as mensagens.',
+    'feedback.error':
+      'Desculpa, o envio falhou. O teu texto continua aqui — tenta novamente.',
+    'player.audioPlayer': 'Leitor de áudio',
+    'player.buffering': 'A carregar…',
+    'player.playing': 'A reproduzir',
+    'player.paused': 'Em pausa',
+    'player.tryAnother': 'Experimentar outra estação',
+    'player.dismissError': 'Fechar erro',
+    'player.similarSuggest': 'Ou experimenta uma destas estações semelhantes:',
+    'player.remaining': 'restante',
+    'player.minutes': 'minutos',
+    'player.cancelTimer': 'Cancelar temporizador',
+    'player.shortcuts': 'Atalhos de teclado',
+    'player.closeShortcuts': 'Fechar atalhos',
+    'player.playPause': 'Reproduzir / pausar',
+    'player.muteUnmute': 'Silenciar / ativar som',
+    'player.volumeUpDown': 'Aumentar / baixar volume',
+    'player.shortcutsIgnored':
+      'Os atalhos são ignorados enquanto escreves num campo de texto.',
+    'home.aboutTitle': 'O que é a Lingua Audio?',
+    'home.aboutBody':
+      'A Lingua Audio é um site gratuito para ouvir o mundo enquanto aprendes um idioma. Reúne três tipos de áudio num só lugar: estações de rádio ao vivo de muitos países, histórias de audiolivros de domínio público lidas por voluntários e podcasts de fontes públicas abertas. Não há nada para comprar nem instalar — abres o site, carregas em reproduzir e ouves no navegador.',
+    'home.onePlaceTitle': 'Rádio, histórias e podcasts grátis num só lugar',
+    'home.onePlaceBody':
+      'A rádio ao vivo mostra como um idioma é realmente falado hoje: noticiários, programas de conversa, desporto e música. As histórias são mais lentas e claramente narradas, o que ajuda quando ainda estás a construir vocabulário. Os podcasts ficam no meio, com conversas reais sobre temas que escolhes. Como o áudio vem das estações e editoras originais, ouves vozes e sotaques genuínos de todo o mundo em vez de um único curso guionizado.',
+    'home.chooseTitle': 'Como escolher um idioma e um nível',
+    'home.chooseBody':
+      'Começa pelas secções de exploração. Explorar por idioma mostra que idiomas têm estações, e Explorar por país ordena-as pelo local de emissão, para escolheres um sotaque familiar ou um totalmente novo. Não precisas de ser fluente para começar. Se a rádio ao vivo te parecer demasiado rápida, escolhe algo mais calmo — uma história narrada ou uma estação de música ou conversa em vez de notícias. Histórias e podcasts incluem controlos de reprodução de 0,75x a 2x, para abrandares uma passagem, pausares, repetires e continuares exatamente onde ficaste.',
+    'home.howTitle': 'Como usar, passo a passo',
+    'home.howStep1':
+      'Escolhe um idioma, país ou género nas secções de exploração, ou escreve na caixa de pesquisa no topo.',
+    'home.howStep2': 'Escolhe uma estação de rádio, uma história ou um podcast da lista.',
+    'home.howStep3':
+      'Carrega em reproduzir — o leitor fica no fundo do ecrã enquanto continuas a explorar.',
+    'home.howStep4':
+      'Toca no coração para guardar o que gostares. Os favoritos ficam no teu dispositivo, e ao iniciares sessão são sincronizados entre dispositivos.',
+    'home.howStep5':
+      'Volta quando quiseres; os itens guardados e ouvidos recentemente esperam-te na Minha biblioteca.',
+    'home.whoTitle': 'A quem a Lingua Audio ajuda',
+    'home.whoBody':
+      'Foi criada para quem quer ouvir um idioma tal como é realmente usado: estudantes a preparar exames, pessoas que se mudaram para outro país, viajantes a preparar uma viagem, famílias a criar filhos bilingues e professores à procura de material de escuta autêntico para uma aula. Também serve quem só quer uma escuta calma e familiar de todo o mundo. Não precisas de conta para começar, e funciona em telemóveis, tablets e computadores.',
+    'home.faqTitle': 'Perguntas frequentes',
+    'home.faqMore': 'Há mais perguntas e respostas na',
+    'home.faqMoreLink': 'página de perguntas frequentes',
+    'home.faqQ1': 'A Lingua Audio é gratuita?',
+    'home.faqA1':
+      'Sim. A Lingua Audio é gratuita e não precisas de conta para começar a ouvir.',
+    'home.faqQ2': 'O que posso ouvir?',
+    'home.faqA2':
+      'Três coisas: estações de rádio ao vivo de todo o mundo, histórias de audiolivros de domínio público da LibriVox e podcasts de fontes RSS públicas.',
+    'home.faqQ3': 'Alojam o áudio?',
+    'home.faqA3':
+      'Não. Ligamos a transmissões públicas de rádio, audiolivros de domínio público da LibriVox e às fontes públicas dos próprios podcasts, por isso o áudio é sempre transmitido pelo editor original.',
+    'home.faqQ4': 'Preciso de conta?',
+    'home.faqA4':
+      'Não. Favoritos, ouvidos recentemente e listas funcionam sem iniciares sessão — ficam guardados no teu dispositivo. Iniciar sessão (email ou Google) sincroniza-os entre dispositivos.',
+    'home.faqQ5': 'Posso abrandar ou acelerar a reprodução?',
+    'home.faqA5':
+      'Sim. Histórias e podcasts reproduzem de 0,75x a 2x, e a tua posição é guardada para continuares onde ficaste.',
+    'home.faqQ6': 'Funciona no telemóvel?',
+    'home.faqA6':
+      'Sim — o site foi pensado primeiro para móvel e funciona em telemóveis, tablets e computadores.',
   },
   it: {
     'nav.radio': 'Radio',
@@ -504,6 +1120,124 @@ const translations: Record<Locale, Dict> = {
     'common.error': 'Qualcosa è andato storto. Riprova.',
     'common.popular': 'Più popolari',
     'common.report': 'Segnala un problema',
+    'nav.browse': 'Esplora',
+    'nav.mainMenu': 'Menu principale',
+    'a11y.title': 'Accessibilità',
+    'a11y.highContrast': 'Contrasto elevato',
+    'a11y.largerText': 'Testo più grande',
+    'a11y.reduceMotion': 'Riduci movimento',
+    'a11y.skipMain': 'Vai al contenuto principale',
+    'a11y.skipPlayer': 'Vai al lettore',
+    'footer.browseStations': 'Esplora le stazioni',
+    'footer.radioByCountry': 'Radio per paese',
+    'footer.radioByGenre': 'Radio per genere',
+    'footer.radioByLanguage': 'Radio per lingua',
+    'footer.terms': 'Termini di utilizzo',
+    'footer.privacy': 'Informativa sulla privacy',
+    'footer.disclaimer':
+      'Lingua Audio collega flussi e fonti disponibili pubblicamente. Non ospitiamo audio protetto da copyright.',
+    'home.h1': 'Ascolta il mondo, gratis',
+    'home.lead':
+      'Radio in diretta, storie di pubblico dominio e podcast. Adatto alle famiglie e facile da usare.',
+    'home.stationsListed': '{count} stazioni elencate.',
+    'home.startListening': 'Inizia ad ascoltare',
+    'home.loadingStations': 'Caricamento stazioni…',
+    'home.noStations': 'Ancora nessuna stazione — appariranno dopo la prima importazione.',
+    'home.noStationsInLanguage': 'Nessuna stazione trovata nella tua lingua per ora.',
+    'home.browseCountry': 'Esplora per paese',
+    'home.allCountries': 'Tutti i paesi e i continenti',
+    'home.browseGenre': 'Esplora per genere',
+    'home.allGenres': 'Tutti i generi',
+    'home.browseLanguage': 'Esplora per lingua',
+    'home.allLanguages': 'Tutte le lingue',
+    'home.storiesCardTitle': 'Storie da ascoltare',
+    'home.storiesCardText':
+      'Audiolibri di pubblico dominio da LibriVox, letti da volontari.',
+    'home.podcastsCardTitle': 'Podcast',
+    'home.podcastsCardText':
+      'Programmi da feed pubblici aperti, con la fonte completa citata.',
+    'home.kindnessTitle': 'Angolo della gentilezza',
+    'home.kindnessText':
+      'Brevi riflessioni gentili e ascolto tranquillo, raccolti in un unico luogo.',
+    'home.visitKindness': "Visita l'Angolo della gentilezza",
+    'search.aria': 'Cerca stazioni',
+    'search.voice': 'Cerca con la voce',
+    'search.listening': 'In ascolto…',
+    'search.voiceUnsupported':
+      'L’input vocale non è supportato in questo browser. Digita la ricerca.',
+    'station.unknownCountry': 'Sconosciuto',
+    'station.addFavourite': 'Aggiungi ai preferiti',
+    'station.removeFavourite': 'Rimuovi dai preferiti',
+    'feedback.title': 'Segnala un problema / Suggerisci un’idea',
+    'feedback.problem': 'Problema',
+    'feedback.idea': 'Idea',
+    'feedback.placeholder': 'Dicci cosa è successo o cosa vorresti vedere',
+    'feedback.email': 'La tua email (facoltativa — usata solo per risponderti)',
+    'feedback.emailAria': 'La tua email (facoltativa, usata solo per rispondere)',
+    'feedback.send': 'Invia',
+    'feedback.sending': 'Invio…',
+    'feedback.thanks': 'Grazie, ricevuto. Leggiamo ogni messaggio.',
+    'feedback.error': 'Spiacenti, invio non riuscito. Il tuo testo è ancora qui — riprova.',
+    'player.audioPlayer': 'Lettore audio',
+    'player.buffering': 'Caricamento…',
+    'player.playing': 'In riproduzione',
+    'player.paused': 'In pausa',
+    'player.tryAnother': 'Prova un’altra stazione',
+    'player.dismissError': 'Chiudi errore',
+    'player.similarSuggest': 'Oppure prova una di queste stazioni simili:',
+    'player.remaining': 'rimanenti',
+    'player.minutes': 'minuti',
+    'player.cancelTimer': 'Annulla timer',
+    'player.shortcuts': 'Scorciatoie da tastiera',
+    'player.closeShortcuts': 'Chiudi scorciatoie',
+    'player.playPause': 'Riproduci / pausa',
+    'player.muteUnmute': 'Silenzia / riattiva audio',
+    'player.volumeUpDown': 'Alza / abbassa volume',
+    'player.shortcutsIgnored':
+      'Le scorciatoie sono ignorate mentre scrivi in un campo di testo.',
+    'home.aboutTitle': "Cos'è Lingua Audio?",
+    'home.aboutBody':
+      "Lingua Audio è un sito gratuito per ascoltare il mondo mentre impari una lingua. Riunisce tre tipi di audio in un unico posto: stazioni radio in diretta da molti paesi, storie di audiolibri di pubblico dominio lette da volontari e podcast da feed pubblici aperti. Non c'è nulla da comprare né da installare: apri il sito, premi play e ascolti nel browser.",
+    'home.onePlaceTitle': 'Radio, storie e podcast gratis in un unico posto',
+    'home.onePlaceBody':
+      "La radio in diretta mostra come una lingua viene davvero parlata oggi: notiziari, talk show, sport e musica. Le storie sono più lente e narrate chiaramente, il che aiuta quando stai ancora ampliando il vocabolario. I podcast stanno nel mezzo, con conversazioni reali su argomenti che scegli tu. Poiché l'audio proviene dalle emittenti e dagli editori originali, ascolti voci e accenti autentici da tutto il mondo invece di un unico corso scritto.",
+    'home.chooseTitle': 'Come scegliere una lingua e un livello',
+    'home.chooseBody':
+      'Inizia dalle sezioni di esplorazione. Esplora per lingua mostra quali lingue hanno stazioni, e Esplora per paese le ordina in base a dove trasmettono, così puoi scegliere un accento familiare o uno del tutto nuovo. Non devi essere fluente per iniziare. Se la radio in diretta ti sembra troppo veloce, scegli qualcosa di più delicato: una storia narrata, o una stazione musicale o di conversazione invece delle notizie. Storie e podcast hanno controlli di riproduzione da 0,75x a 2x: puoi rallentare un passaggio, metterlo in pausa, ripeterlo e continuare esattamente da dove eri rimasto.',
+    'home.howTitle': 'Come usarlo, passo dopo passo',
+    'home.howStep1':
+      'Scegli una lingua, un paese o un genere dalle sezioni di esplorazione, oppure digita nella casella di ricerca in alto.',
+    'home.howStep2': 'Scegli una stazione radio, una storia o un podcast dall’elenco.',
+    'home.howStep3':
+      'Premi play — il lettore resta in fondo allo schermo mentre continui a esplorare.',
+    'home.howStep4':
+      'Tocca il cuore per salvare ciò che ti piace. I preferiti restano sul tuo dispositivo e, accedendo, si sincronizzano tra dispositivi.',
+    'home.howStep5':
+      'Torna quando vuoi; gli elementi salvati e ascoltati di recente ti aspettano in La mia libreria.',
+    'home.whoTitle': 'A chi serve Lingua Audio',
+    'home.whoBody':
+      'È pensato per chiunque voglia ascoltare una lingua come viene davvero usata: studenti che ripassano per gli esami, persone trasferite in un nuovo paese, viaggiatori in partenza, famiglie che crescono figli bilingui e insegnanti che cercano materiale autentico di ascolto per una classe. Va bene anche per chi vuole semplicemente un ascolto tranquillo e adatto alla famiglia da tutto il mondo. Non serve un account per iniziare, e funziona su telefoni, tablet e computer.',
+    'home.faqTitle': 'Domande frequenti',
+    'home.faqMore': 'Altre domande e risposte sono nella',
+    'home.faqMoreLink': 'pagina delle domande frequenti',
+    'home.faqQ1': 'Lingua Audio è gratuita?',
+    'home.faqA1':
+      'Sì. Lingua Audio è gratuita e non serve un account per iniziare ad ascoltare.',
+    'home.faqQ2': 'Cosa posso ascoltare?',
+    'home.faqA2':
+      'Tre cose: stazioni radio in diretta da tutto il mondo, storie di audiolibri di pubblico dominio da LibriVox e podcast da feed RSS pubblici.',
+    'home.faqQ3': 'Ospitate l’audio?',
+    'home.faqA3':
+      'No. Colleghiamo flussi radio pubblici, audiolibri di pubblico dominio di LibriVox e i feed pubblici dei podcast stessi: l’audio arriva sempre dall’editore originale.',
+    'home.faqQ4': 'Serve un account?',
+    'home.faqA4':
+      'No. Preferiti, ascoltati di recente e playlist funzionano senza accedere: sono salvati sul tuo dispositivo. Accedendo (email o Google) si sincronizzano tra dispositivi.',
+    'home.faqQ5': 'Posso rallentare o accelerare la riproduzione?',
+    'home.faqA5':
+      'Sì. Storie e podcast vanno da 0,75x a 2x, e la tua posizione viene salvata così puoi riprendere da dove eri rimasto.',
+    'home.faqQ6': 'Funziona sul telefono?',
+    'home.faqA6':
+      'Sì — il sito è progettato mobile-first e funziona su telefoni, tablet e desktop.',
   },
   zh: {
     'nav.radio': '电台',
@@ -582,6 +1316,113 @@ const translations: Record<Locale, Dict> = {
     'common.error': '出了点问题，请重试。',
     'common.popular': '最受欢迎',
     'common.report': '报告问题',
+    'nav.browse': '浏览',
+    'nav.mainMenu': '主菜单',
+    'a11y.title': '无障碍',
+    'a11y.highContrast': '高对比度',
+    'a11y.largerText': '更大文字',
+    'a11y.reduceMotion': '减少动态效果',
+    'a11y.skipMain': '跳到主要内容',
+    'a11y.skipPlayer': '跳到播放器',
+    'footer.browseStations': '浏览电台',
+    'footer.radioByCountry': '按国家浏览电台',
+    'footer.radioByGenre': '按类型浏览电台',
+    'footer.radioByLanguage': '按语言浏览电台',
+    'footer.terms': '使用条款',
+    'footer.privacy': '隐私政策',
+    'footer.disclaimer':
+      'Lingua Audio 链接到公开可用的音频流和来源。我们不托管受版权保护的音频。',
+    'home.h1': '免费聆听世界',
+    'home.lead': '直播电台、公共领域故事和播客。适合全家，简单易用。',
+    'home.stationsListed': '已收录 {count} 个电台。',
+    'home.startListening': '开始收听',
+    'home.loadingStations': '正在加载电台…',
+    'home.noStations': '还没有电台——首次导入后会显示。',
+    'home.noStationsInLanguage': '暂时没有找到您语言的电台。',
+    'home.browseCountry': '按国家浏览',
+    'home.allCountries': '所有国家和洲',
+    'home.browseGenre': '按类型浏览',
+    'home.allGenres': '所有类型',
+    'home.browseLanguage': '按语言浏览',
+    'home.allLanguages': '所有语言',
+    'home.storiesCardTitle': '可以收听的故事',
+    'home.storiesCardText': '来自 LibriVox 的免费公共领域有声书，由志愿者朗读。',
+    'home.podcastsCardTitle': '播客',
+    'home.podcastsCardText': '来自开放公共源的节目，并完整注明来源。',
+    'home.kindnessTitle': '善意角',
+    'home.kindnessText': '简短的善意感悟与平静聆听，汇聚在一个温柔的地方。',
+    'home.visitKindness': '访问善意角',
+    'search.aria': '搜索电台',
+    'search.voice': '语音搜索',
+    'search.listening': '正在聆听…',
+    'search.voiceUnsupported': '此浏览器不支持语音输入。请键入搜索内容。',
+    'station.unknownCountry': '未知',
+    'station.addFavourite': '加入收藏',
+    'station.removeFavourite': '取消收藏',
+    'feedback.title': '报告问题 / 提出建议',
+    'feedback.problem': '问题',
+    'feedback.idea': '建议',
+    'feedback.placeholder': '告诉我们发生了什么，或您希望看到什么',
+    'feedback.email': '您的邮箱（可选——仅用于回复您）',
+    'feedback.emailAria': '您的邮箱（可选，仅用于回复）',
+    'feedback.send': '发送',
+    'feedback.sending': '正在发送…',
+    'feedback.thanks': '谢谢，我们已收到。我们会阅读每一条留言。',
+    'feedback.error': '抱歉，发送失败。您的文字仍在这里——请重试。',
+    'player.audioPlayer': '音频播放器',
+    'player.buffering': '缓冲中…',
+    'player.playing': '正在播放',
+    'player.paused': '已暂停',
+    'player.tryAnother': '试试其他电台',
+    'player.dismissError': '关闭错误提示',
+    'player.similarSuggest': '或试试这些相似的电台：',
+    'player.remaining': '剩余',
+    'player.minutes': '分钟',
+    'player.cancelTimer': '取消定时',
+    'player.shortcuts': '键盘快捷键',
+    'player.closeShortcuts': '关闭快捷键',
+    'player.playPause': '播放 / 暂停',
+    'player.muteUnmute': '静音 / 取消静音',
+    'player.volumeUpDown': '调高 / 调低音量',
+    'player.shortcutsIgnored': '在文本框中输入时快捷键会被忽略。',
+    'home.aboutTitle': '什么是 Lingua Audio？',
+    'home.aboutBody':
+      'Lingua Audio 是一个免费网站，让您在学语言的同时聆听世界。它把三类音频汇聚在一起：来自许多国家的直播电台、由志愿者朗读的公共领域有声书故事，以及来自开放公共源的播客。无需购买，也无需安装——打开网站，按下播放，即可在浏览器中收听。',
+    'home.onePlaceTitle': '电台、故事和播客，一站式免费收听',
+    'home.onePlaceBody':
+      '直播电台展示一种语言今天真实的说法：新闻播报、访谈节目、体育和音乐。故事节奏更慢、朗读清晰，适合还在积累词汇的您。播客介于两者之间，围绕您选择的主题进行真实对话。由于音频来自原始广播机构和发布者，您听到的是来自世界各地的真实声音和口音，而不是单一的脚本课程。',
+    'home.chooseTitle': '如何选择语言和难度',
+    'home.chooseBody':
+      '从浏览栏目开始。按语言浏览会显示哪些语言有电台，按国家浏览则按播出地点排序，方便您选择熟悉的口音或全新的口音。入门不必流利。如果直播电台太快，可以选择更轻松的内容——朗读故事，或音乐、谈话电台而不是新闻。故事和播客提供 0.75 倍到 2 倍的播放控制，您可以放慢段落、暂停、重复，并从上次停下的地方继续。',
+    'home.howTitle': '如何使用：分步说明',
+    'home.howStep1': '在浏览栏目中选择语言、国家或类型，或在顶部搜索框输入。',
+    'home.howStep2': '从列表中选择一个电台、一个故事或一个播客。',
+    'home.howStep3': '按下播放——播放器会停留在屏幕底部，您可以继续浏览。',
+    'home.howStep4':
+      '点击爱心保存喜欢的内容。收藏保存在您的设备上，登录后会跨设备同步。',
+    'home.howStep5': '随时回来；您保存和最近播放的内容都在“我的资料库”中等着您。',
+    'home.whoTitle': 'Lingua Audio 适合谁',
+    'home.whoBody':
+      '它为任何想听到语言真实用法的人而做：备考复习的学生、搬到新国家的人、准备旅行的游客、养育双语孩子的家庭，以及寻找真实听力材料的老师。也适合只想平静、适合全家地聆听世界各地声音的人。无需账户即可开始，并可在手机、平板和电脑上使用。',
+    'home.faqTitle': '常见问题',
+    'home.faqMore': '更多问题和答案请见',
+    'home.faqMoreLink': '常见问题页面',
+    'home.faqQ1': 'Lingua Audio 免费吗？',
+    'home.faqA1': '免费。Lingua Audio 可免费使用，无需账户即可开始收听。',
+    'home.faqQ2': '我可以听什么？',
+    'home.faqA2':
+      '三类内容：来自世界各地的直播电台、来自 LibriVox 的公共领域有声书故事，以及来自公共 RSS 源的播客。',
+    'home.faqQ3': '你们托管音频吗？',
+    'home.faqA3':
+      '不。我们链接到公共电台流、LibriVox 公共领域有声书以及播客自己的公共源，因此音频始终由原始发布者提供。',
+    'home.faqQ4': '需要账户吗？',
+    'home.faqA4':
+      '不需要。收藏、最近播放和播放列表无需登录即可使用——它们保存在您的设备上。登录（邮箱或 Google）后可跨设备同步。',
+    'home.faqQ5': '可以放慢或加快播放吗？',
+    'home.faqA5':
+      '可以。故事和播客支持 0.75 倍到 2 倍速，并会保存进度，方便您从上次停下的地方继续。',
+    'home.faqQ6': '手机上能用吗？',
+    'home.faqA6': '可以——网站采用移动优先设计，适用于手机、平板和电脑。',
   },
   ja: {
     'nav.radio': 'ラジオ',
@@ -661,6 +1502,123 @@ const translations: Record<Locale, Dict> = {
     'common.error': '問題が発生しました。もう一度お試しください。',
     'common.popular': '人気順',
     'common.report': '問題を報告',
+    'nav.browse': 'ブラウズ',
+    'nav.mainMenu': 'メインメニュー',
+    'a11y.title': 'アクセシビリティ',
+    'a11y.highContrast': 'ハイコントラスト',
+    'a11y.largerText': '大きな文字',
+    'a11y.reduceMotion': '動きを減らす',
+    'a11y.skipMain': 'メインコンテンツへスキップ',
+    'a11y.skipPlayer': 'プレーヤーへスキップ',
+    'footer.browseStations': 'ラジオ局を見る',
+    'footer.radioByCountry': '国別のラジオ',
+    'footer.radioByGenre': 'ジャンル別のラジオ',
+    'footer.radioByLanguage': '言語別のラジオ',
+    'footer.terms': '利用規約',
+    'footer.privacy': 'プライバシーポリシー',
+    'footer.disclaimer':
+      'Lingua Audio は公開されているストリームやフィードにリンクしています。著作権のある音声はホストしていません。',
+    'home.h1': '世界を無料で聴こう',
+    'home.lead':
+      'ライブラジオ、パブリックドメインのストーリー、ポッドキャスト。家族向けで使いやすい。',
+    'home.stationsListed': '{count} 局を掲載中。',
+    'home.startListening': '聴き始める',
+    'home.loadingStations': 'ラジオ局を読み込み中…',
+    'home.noStations': 'まだ局がありません。最初のインポート後に表示されます。',
+    'home.noStationsInLanguage': 'あなたの言語の局はまだ見つかりません。',
+    'home.browseCountry': '国から探す',
+    'home.allCountries': 'すべての国と大陸',
+    'home.browseGenre': 'ジャンルから探す',
+    'home.allGenres': 'すべてのジャンル',
+    'home.browseLanguage': '言語から探す',
+    'home.allLanguages': 'すべての言語',
+    'home.storiesCardTitle': '聴くストーリー',
+    'home.storiesCardText':
+      'LibriVox の無料パブリックドメインオーディオブック。ボランティアが朗読しています。',
+    'home.podcastsCardTitle': 'ポッドキャスト',
+    'home.podcastsCardText':
+      '公開されたオープンなフィードの番組。出典をすべて明記しています。',
+    'home.kindnessTitle': 'やさしさコーナー',
+    'home.kindnessText': '短いやさしい想いと穏やかな音声を、ひとつの優しい場所に集めました。',
+    'home.visitKindness': 'やさしさコーナーへ',
+    'search.aria': 'ラジオ局を検索',
+    'search.voice': '音声で検索',
+    'search.listening': '聞き取り中…',
+    'search.voiceUnsupported':
+      'このブラウザは音声入力に対応していません。検索語を入力してください。',
+    'station.unknownCountry': '不明',
+    'station.addFavourite': 'お気に入りに追加',
+    'station.removeFavourite': 'お気に入りから削除',
+    'feedback.title': '問題の報告 / アイデアの提案',
+    'feedback.problem': '問題',
+    'feedback.idea': 'アイデア',
+    'feedback.placeholder': '何が起きたか、または見たいものを教えてください',
+    'feedback.email': 'メールアドレス（任意 — 返信のみに使用）',
+    'feedback.emailAria': 'メールアドレス（任意、返信のみに使用）',
+    'feedback.send': '送信',
+    'feedback.sending': '送信中…',
+    'feedback.thanks': 'ありがとうございます。受け取りました。すべてのメッセージを読んでいます。',
+    'feedback.error':
+      '送信に失敗しました。入力した文章は残っています。もう一度お試しください。',
+    'player.audioPlayer': 'オーディオプレーヤー',
+    'player.buffering': 'バッファリング中…',
+    'player.playing': '再生中',
+    'player.paused': '一時停止中',
+    'player.tryAnother': '別の局を試す',
+    'player.dismissError': 'エラーを閉じる',
+    'player.similarSuggest': 'または似ている局を試してください：',
+    'player.remaining': '残り',
+    'player.minutes': '分',
+    'player.cancelTimer': 'タイマーをキャンセル',
+    'player.shortcuts': 'キーボードショートカット',
+    'player.closeShortcuts': 'ショートカットを閉じる',
+    'player.playPause': '再生 / 一時停止',
+    'player.muteUnmute': 'ミュート / ミュート解除',
+    'player.volumeUpDown': '音量を上げる / 下げる',
+    'player.shortcutsIgnored': 'テキスト入力中はショートカットが無視されます。',
+    'home.aboutTitle': 'Lingua Audio とは？',
+    'home.aboutBody':
+      'Lingua Audio は、言語を学びながら世界を聴ける無料サイトです。3 種類の音声をひとつに集めています。多くの国のライブラジオ、ボランティアが朗読するパブリックドメインのオーディオブック、そして公開されたオープンなフィードのポッドキャストです。買うものも、インストールするものもありません。サイトを開いて再生を押せば、ブラウザで聴けます。',
+    'home.onePlaceTitle': 'ラジオ・ストーリー・ポッドキャストをひとつの場所で無料に',
+    'home.onePlaceBody':
+      'ライブラジオは、その言語が今どう話されているかを伝えます。ニュース、トーク番組、スポーツ、音楽。ストーリーはゆっくりで明瞭に朗読されるので、語彙を増やしている途中でも助けになります。ポッドキャストはその中間で、選んだ話題について本物の会話が楽しめます。音声は元の放送局や配信者から届くので、ひとつの台本の講座ではなく、世界中の本物の声とアクセントが聴けます。',
+    'home.chooseTitle': '言語とレベルの選び方',
+    'home.chooseBody':
+      'まずはブラウズ欄から。言語から探すでは局がある言語が分かり、国から探すでは放送場所で並ぶので、慣れたアクセントも全く新しいアクセントも選べます。流暢である必要はありません。ライブラジオが速すぎると感じたら、朗読ストーリーや、ニュースではなく音楽・トークの局など、やさしいものを選びましょう。ストーリーとポッドキャストには 0.75 倍から 2 倍の再生コントロールがあり、区間をゆっくりにしたり、一時停止したり、繰り返したり、前回の位置から続けたりできます。',
+    'home.howTitle': '使い方（ステップごと）',
+    'home.howStep1':
+      'ブラウズ欄から言語・国・ジャンルを選ぶか、上部の検索ボックスに入力します。',
+    'home.howStep2': '一覧からラジオ局、ストーリー、ポッドキャストを選びます。',
+    'home.howStep3':
+      '再生を押します。プレーヤーは画面の下に残り、そのまま閲覧を続けられます。',
+    'home.howStep4':
+      'ハートをタップして気に入ったものを保存します。お気に入りは端末に残り、ログインすると端末間で同期されます。',
+    'home.howStep5':
+      'いつでも戻ってください。保存したものや最近再生したものはマイライブラリーにあります。',
+    'home.whoTitle': 'Lingua Audio が役立つ人',
+    'home.whoBody':
+      '言語が実際に使われる音を聴きたいすべての人のために作られています。試験勉強中の学生、新しい国に移った人、旅行の準備をする人、バイリンガルの子育てをする家族、授業用の本物のリスニング教材を探す先生などです。ただ穏やかで家族向けの音を世界中から聴きたい人にも合います。始めるのにアカウントは不要で、スマートフォン、タブレット、パソコンで使えます。',
+    'home.faqTitle': 'よくある質問',
+    'home.faqMore': 'さらに質問と回答は',
+    'home.faqMoreLink': 'よくある質問ページ',
+    'home.faqQ1': 'Lingua Audio は無料ですか？',
+    'home.faqA1':
+      'はい。Lingua Audio は無料で、聴き始めるのにアカウントは必要ありません。',
+    'home.faqQ2': '何を聴けますか？',
+    'home.faqA2':
+      '3 つです。世界中のライブラジオ、LibriVox のパブリックドメインのオーディオブック、公開 RSS フィードのポッドキャスト。',
+    'home.faqQ3': '音声をホストしていますか？',
+    'home.faqA3':
+      'いいえ。公開ラジオのストリーム、LibriVox のパブリックドメインのオーディオブック、ポッドキャスト自身の公開フィードにリンクしているので、音声は常に元の配信者から流れます。',
+    'home.faqQ4': 'アカウントは必要ですか？',
+    'home.faqA4':
+      'いいえ。お気に入り、最近再生、プレイリストはログインなしで使えます。端末に保存されます。ログイン（メールまたは Google）すると端末間で同期されます。',
+    'home.faqQ5': '再生を遅くしたり速くしたりできますか？',
+    'home.faqA5':
+      'はい。ストーリーとポッドキャストは 0.75 倍から 2 倍で再生でき、位置が保存されるので前回の続きから楽しめます。',
+    'home.faqQ6': 'スマートフォンで動きますか？',
+    'home.faqA6':
+      'はい。モバイルファーストで設計されており、スマートフォン、タブレット、パソコンで動作します。',
   },
   ko: {
     'nav.radio': '라디오',
@@ -740,6 +1698,121 @@ const translations: Record<Locale, Dict> = {
     'common.error': '문제가 발생했습니다. 다시 시도해 주세요.',
     'common.popular': '인기순',
     'common.report': '문제 신고',
+    'nav.browse': '둘러보기',
+    'nav.mainMenu': '메인 메뉴',
+    'a11y.title': '접근성',
+    'a11y.highContrast': '고대비',
+    'a11y.largerText': '큰 글자',
+    'a11y.reduceMotion': '움직임 줄이기',
+    'a11y.skipMain': '본문으로 건너뛰기',
+    'a11y.skipPlayer': '플레이어로 건너뛰기',
+    'footer.browseStations': '방송국 둘러보기',
+    'footer.radioByCountry': '나라별 라디오',
+    'footer.radioByGenre': '장르별 라디오',
+    'footer.radioByLanguage': '언어별 라디오',
+    'footer.terms': '이용약관',
+    'footer.privacy': '개인정보 처리방침',
+    'footer.disclaimer':
+      'Lingua Audio는 공개적으로 이용 가능한 스트림과 피드에 연결합니다. 저작권이 있는 오디오는 호스팅하지 않습니다.',
+    'home.h1': '세상을 무료로 들어보세요',
+    'home.lead':
+      '실시간 라디오, 퍼블릭 도메인 이야기, 팟캐스트. 온 가족이 함께 즐기고 사용하기 쉽습니다.',
+    'home.stationsListed': '{count}개 방송국이 등록되어 있습니다.',
+    'home.startListening': '듣기 시작',
+    'home.loadingStations': '방송국 불러오는 중…',
+    'home.noStations': '아직 방송국이 없습니다. 첫 가져오기 후에 표시됩니다.',
+    'home.noStationsInLanguage': '아직 내 언어로 된 방송국이 없습니다.',
+    'home.browseCountry': '나라별로 둘러보기',
+    'home.allCountries': '모든 나라와 대륙',
+    'home.browseGenre': '장르별로 둘러보기',
+    'home.allGenres': '모든 장르',
+    'home.browseLanguage': '언어별로 둘러보기',
+    'home.allLanguages': '모든 언어',
+    'home.storiesCardTitle': '들을 수 있는 이야기',
+    'home.storiesCardText':
+      'LibriVox의 무료 퍼블릭 도메인 오디오북을 자원봉사자가 읽어 줍니다.',
+    'home.podcastsCardTitle': '팟캐스트',
+    'home.podcastsCardText': '공개된 오픈 피드의 프로그램, 출처를 모두 표기합니다.',
+    'home.kindnessTitle': '친절 코너',
+    'home.kindnessText': '짧은 친절한 생각과 차분한 듣기를 한곳에 모았습니다.',
+    'home.visitKindness': '친절 코너 방문하기',
+    'search.aria': '방송국 검색',
+    'search.voice': '음성으로 검색',
+    'search.listening': '듣는 중…',
+    'search.voiceUnsupported':
+      '이 브라우저는 음성 입력을 지원하지 않습니다. 검색어를 입력해 주세요.',
+    'station.unknownCountry': '알 수 없음',
+    'station.addFavourite': '즐겨찾기에 추가',
+    'station.removeFavourite': '즐겨찾기에서 제거',
+    'feedback.title': '문제 신고 / 아이디어 제안',
+    'feedback.problem': '문제',
+    'feedback.idea': '아이디어',
+    'feedback.placeholder': '무슨 일이 있었는지 또는 보고 싶은 것을 알려 주세요',
+    'feedback.email': '이메일 (선택 — 답변에만 사용)',
+    'feedback.emailAria': '이메일 (선택, 답변에만 사용)',
+    'feedback.send': '보내기',
+    'feedback.sending': '보내는 중…',
+    'feedback.thanks': '감사합니다. 잘 받았습니다. 모든 메시지를 읽습니다.',
+    'feedback.error':
+      '죄송합니다. 전송에 실패했습니다. 작성한 글이 그대로 있으니 다시 시도해 주세요.',
+    'player.audioPlayer': '오디오 플레이어',
+    'player.buffering': '버퍼링 중…',
+    'player.playing': '재생 중',
+    'player.paused': '일시정지됨',
+    'player.tryAnother': '다른 방송국 시도',
+    'player.dismissError': '오류 닫기',
+    'player.similarSuggest': '또는 비슷한 방송국을 시도해 보세요:',
+    'player.remaining': '남음',
+    'player.minutes': '분',
+    'player.cancelTimer': '타이머 취소',
+    'player.shortcuts': '키보드 단축키',
+    'player.closeShortcuts': '단축키 닫기',
+    'player.playPause': '재생 / 일시정지',
+    'player.muteUnmute': '음소거 / 해제',
+    'player.volumeUpDown': '볼륨 높이기 / 낮추기',
+    'player.shortcutsIgnored': '텍스트 입력 중에는 단축키가 무시됩니다.',
+    'home.aboutTitle': 'Lingua Audio란?',
+    'home.aboutBody':
+      'Lingua Audio는 언어를 배우면서 세상을 들을 수 있는 무료 웹사이트입니다. 세 가지 오디오를 한곳에 모읍니다. 여러 나라의 실시간 라디오 방송국, 자원봉사자가 읽은 퍼블릭 도메인 오디오북 이야기, 공개된 오픈 피드의 팟캐스트입니다. 살 것도 설치할 것도 없습니다. 사이트를 열고 재생을 누르면 브라우저에서 들을 수 있습니다.',
+    'home.onePlaceTitle': '라디오, 이야기, 팟캐스트를 한곳에서 무료로',
+    'home.onePlaceBody':
+      '실시간 라디오는 한 언어가 오늘날 실제로 어떻게 말해지는지 보여 줍니다. 뉴스, 토크쇼, 스포츠, 음악이죠. 이야기는 더 느리고 또렷하게 낭독되어 어휘를 쌓는 중에도 도움이 됩니다. 팟캐스트는 그 중간에서 내가 고른 주제로 실제 대화를 들려줍니다. 오디오가 원래 방송사와 배급자에게서 오기 때문에, 하나의 대본 코스가 아니라 전 세계의 진짜 목소리와 억양을 들을 수 있습니다.',
+    'home.chooseTitle': '언어와 수준 고르는 법',
+    'home.chooseBody':
+      '둘러보기 섹션에서 시작하세요. 언어별로 둘러보기는 어떤 언어에 방송국이 있는지 보여 주고, 나라별로 둘러보기는 방송 위치로 정렬해 주므로 익숙한 억양도 완전히 새로운 억양도 고를 수 있습니다. 시작하는 데 유창할 필요는 없습니다. 실시간 라디오가 너무 빠르게 느껴지면 더 편한 것을 고르세요. 낭독 이야기나 뉴스 대신 음악·토크 방송국이 좋습니다. 이야기와 팟캐스트는 0.75배에서 2배까지 재생을 조절할 수 있어 구간을 느리게 듣고, 멈추고, 반복하고, 멈춘 곳부터 이어 들을 수 있습니다.',
+    'home.howTitle': '사용 방법, 단계별로',
+    'home.howStep1':
+      '둘러보기 섹션에서 언어, 나라, 장르를 고르거나 위쪽 검색창에 입력하세요.',
+    'home.howStep2': '목록에서 라디오 방송국, 이야기, 팟캐스트를 고르세요.',
+    'home.howStep3':
+      '재생을 누르세요. 플레이어는 화면 아래에 남아 있고 계속 둘러볼 수 있습니다.',
+    'home.howStep4':
+      '마음을 눌러 마음에 드는 것을 저장하세요. 즐겨찾기는 기기에 남고, 로그인하면 기기 간에 동기화됩니다.',
+    'home.howStep5':
+      '언제든 돌아오세요. 저장한 항목과 최근 재생한 항목이 내 라이브러리에 있습니다.',
+    'home.whoTitle': 'Lingua Audio가 도움이 되는 사람',
+    'home.whoBody':
+      '언어가 실제로 쓰이는 소리를 듣고 싶은 모든 사람을 위해 만들었습니다. 시험을 준비하는 학생, 새 나라로 이사한 사람, 여행을 준비하는 사람, 이중 언어로 아이를 키우는 가족, 수업용 실제 듣기 자료를 찾는 선생님입니다. 그저 조용하고 가족 친화적인 전 세계의 소리를 듣고 싶은 사람에게도 맞습니다. 시작하는 데 계정이 필요 없고, 휴대폰, 태블릿, 컴퓨터에서 작동합니다.',
+    'home.faqTitle': '자주 묻는 질문',
+    'home.faqMore': '더 많은 질문과 답변은',
+    'home.faqMoreLink': '자주 묻는 질문 페이지',
+    'home.faqQ1': 'Lingua Audio는 무료인가요?',
+    'home.faqA1': '네. Lingua Audio는 무료이며, 듣기 시작하는 데 계정이 필요 없습니다.',
+    'home.faqQ2': '무엇을 들을 수 있나요?',
+    'home.faqA2':
+      '세 가지입니다. 전 세계의 실시간 라디오 방송국, LibriVox의 퍼블릭 도메인 오디오북, 공개 RSS 피드의 팟캐스트.',
+    'home.faqQ3': '오디오를 호스팅하나요?',
+    'home.faqA3':
+      '아니요. 공개 라디오 스트림, LibriVox 퍼블릭 도메인 오디오북, 팟캐스트 자체의 공개 피드에 연결하므로 오디오는 항상 원래 배급자에게서 스트리밍됩니다.',
+    'home.faqQ4': '계정이 필요한가요?',
+    'home.faqA4':
+      '아니요. 즐겨찾기, 최근 재생, 재생목록은 로그인 없이 작동하며 기기에 저장됩니다. 로그인(이메일 또는 Google)하면 기기 간에 동기화됩니다.',
+    'home.faqQ5': '재생 속도를 늦추거나 빠르게 할 수 있나요?',
+    'home.faqA5':
+      '네. 이야기와 팟캐스트는 0.75배에서 2배로 재생되며, 위치가 저장되어 멈춘 곳부터 이어 들을 수 있습니다.',
+    'home.faqQ6': '휴대폰에서도 되나요?',
+    'home.faqA6':
+      '네. 모바일 우선으로 설계되어 휴대폰, 태블릿, 데스크톱에서 작동합니다.',
   },
   ar: {
     'nav.radio': 'راديو',
@@ -819,6 +1892,119 @@ const translations: Record<Locale, Dict> = {
     'common.error': 'حدث خطأ ما. حاول مرة أخرى.',
     'common.popular': 'الأكثر شعبية',
     'common.report': 'الإبلاغ عن مشكلة',
+    'nav.browse': 'تصفح',
+    'nav.mainMenu': 'القائمة الرئيسية',
+    'a11y.title': 'إمكانية الوصول',
+    'a11y.highContrast': 'تباين عالٍ',
+    'a11y.largerText': 'نص أكبر',
+    'a11y.reduceMotion': 'تقليل الحركة',
+    'a11y.skipMain': 'الانتقال إلى المحتوى الرئيسي',
+    'a11y.skipPlayer': 'الانتقال إلى المشغل',
+    'footer.browseStations': 'تصفح المحطات',
+    'footer.radioByCountry': 'الراديو حسب البلد',
+    'footer.radioByGenre': 'الراديو حسب النوع',
+    'footer.radioByLanguage': 'الراديو حسب اللغة',
+    'footer.terms': 'شروط الاستخدام',
+    'footer.privacy': 'سياسة الخصوصية',
+    'footer.disclaimer':
+      'يربط Lingua Audio ببثوث ومصادر متاحة للعموم. نحن لا نستضيف صوتاً محمياً بحقوق النشر.',
+    'home.h1': 'استمع إلى العالم مجاناً',
+    'home.lead':
+      'راديو مباشر وقصص من الملك العام وبودكاست. مناسب للعائلة وسهل الاستخدام.',
+    'home.stationsListed': 'عدد المحطات المدرجة: {count}.',
+    'home.startListening': 'ابدأ الاستماع',
+    'home.loadingStations': 'جارٍ تحميل المحطات…',
+    'home.noStations': 'لا توجد محطات بعد — ستظهر بعد أول استيراد.',
+    'home.noStationsInLanguage': 'لم يتم العثور على محطات بلغتك بعد.',
+    'home.browseCountry': 'تصفح حسب البلد',
+    'home.allCountries': 'كل البلدان والقارات',
+    'home.browseGenre': 'تصفح حسب النوع',
+    'home.allGenres': 'كل الأنواع',
+    'home.browseLanguage': 'تصفح حسب اللغة',
+    'home.allLanguages': 'كل اللغات',
+    'home.storiesCardTitle': 'قصص للاستماع',
+    'home.storiesCardText':
+      'كتب صوتية مجانية من الملك العام من LibriVox، يقرأها متطوعون.',
+    'home.podcastsCardTitle': 'بودكاست',
+    'home.podcastsCardText': 'برامج من مصادر عامة مفتوحة، مع ذكر المصدر كاملاً.',
+    'home.kindnessTitle': 'زاوية اللطف',
+    'home.kindnessText': 'تأملات لطيفة قصيرة واستماع هادئ، مجموعة في مكان واحد ودود.',
+    'home.visitKindness': 'زيارة زاوية اللطف',
+    'search.aria': 'ابحث عن محطات',
+    'search.voice': 'البحث بالصوت',
+    'search.listening': 'جارٍ الاستماع…',
+    'search.voiceUnsupported': 'إدخال الصوت غير مدعوم في هذا المتصفح. يرجى كتابة بحثك.',
+    'station.unknownCountry': 'غير معروف',
+    'station.addFavourite': 'إضافة إلى المفضلة',
+    'station.removeFavourite': 'إزالة من المفضلة',
+    'feedback.title': 'الإبلاغ عن مشكلة / اقتراح فكرة',
+    'feedback.problem': 'مشكلة',
+    'feedback.idea': 'فكرة',
+    'feedback.placeholder': 'أخبرنا بما حدث أو بما تود أن تراه',
+    'feedback.email': 'بريدك الإلكتروني (اختياري — يُستخدم للرد عليك فقط)',
+    'feedback.emailAria': 'بريدك الإلكتروني (اختياري، للرد فقط)',
+    'feedback.send': 'إرسال',
+    'feedback.sending': 'جارٍ الإرسال…',
+    'feedback.thanks': 'شكراً، وصلنا. نقرأ كل رسالة.',
+    'feedback.error': 'عذراً، فشل الإرسال. نصك ما زال هنا — حاول مرة أخرى.',
+    'player.audioPlayer': 'مشغل الصوت',
+    'player.buffering': 'جارٍ التحميل…',
+    'player.playing': 'قيد التشغيل',
+    'player.paused': 'متوقف مؤقتاً',
+    'player.tryAnother': 'جرّب محطة أخرى',
+    'player.dismissError': 'إغلاق الخطأ',
+    'player.similarSuggest': 'أو جرّب إحدى هذه المحطات المشابهة:',
+    'player.remaining': 'متبقٍ',
+    'player.minutes': 'دقائق',
+    'player.cancelTimer': 'إلغاء المؤقت',
+    'player.shortcuts': 'اختصارات لوحة المفاتيح',
+    'player.closeShortcuts': 'إغلاق الاختصارات',
+    'player.playPause': 'تشغيل / إيقاف مؤقت',
+    'player.muteUnmute': 'كتم / إلغاء الكتم',
+    'player.volumeUpDown': 'رفع / خفض الصوت',
+    'player.shortcutsIgnored': 'يتم تجاهل الاختصارات أثناء الكتابة في حقل نص.',
+    'home.aboutTitle': 'ما هو Lingua Audio؟',
+    'home.aboutBody':
+      'Lingua Audio موقع مجاني للاستماع إلى العالم أثناء تعلم لغة. يجمع ثلاثة أنواع من الصوت في مكان واحد: محطات راديو مباشرة من بلدان كثيرة، وقصص كتب صوتية من الملك العام يقرأها متطوعون، وبودكاست من مصادر عامة مفتوحة. لا شيء للشراء ولا شيء للتثبيت — تفتح الموقع، وتضغط تشغيل، وتستمع في متصفحك.',
+    'home.onePlaceTitle': 'راديو وقصص وبودكاست مجانية في مكان واحد',
+    'home.onePlaceBody':
+      'يُظهر الراديو المباشر كيف تُتحدث اللغة فعلاً اليوم: نشرات الأخبار، وبرامج الحوار، والرياضة، والموسيقى. القصص أبطأ وتُروى بوضوح، وهذا يساعد عندما تبني مفرداتك. البودكاست في الوسط، بمحادثات حقيقية حول مواضيع تختارها. ولأن الصوت يأتي من الإذاعات والناشرين الأصليين، تسمع أصواتاً ولهجات حقيقية من حول العالم بدلاً من دورة واحدة مكتوبة.',
+    'home.chooseTitle': 'كيف تختار لغة ومستوى',
+    'home.chooseBody':
+      'ابدأ بأقسام التصفح. "حسب اللغة" يُظهر اللغات التي لديها محطات، و"حسب البلد" يرتبها حسب مكان البث، لتختار لهجة مألوفة أو لهجة جديدة تماماً. لا تحتاج إلى الطلاقة للبدء. إذا بدا الراديو المباشر سريعاً جداً، اختر شيئاً أهدأ — قصة مروية، أو محطة موسيقى أو حوار بدلاً من الأخبار. تتضمن القصص والبودكاست تحكماً بالتشغيل من 0.75x إلى 2x، لتبطئ مقطعاً أو توقفه مؤقتاً أو تكرره وتكمل من حيث توقفت تماماً.',
+    'home.howTitle': 'كيف تستخدمه، خطوة بخطوة',
+    'home.howStep1':
+      'اختر لغة أو بلداً أو نوعاً من أقسام التصفح، أو اكتب في مربع البحث أعلى الصفحة.',
+    'home.howStep2': 'اختر محطة راديو أو قصة أو بودكاست من القائمة.',
+    'home.howStep3': 'اضغط تشغيل — يبقى المشغل أسفل الشاشة بينما تواصل التصفح.',
+    'home.howStep4':
+      'اضغط على القلب لحفظ ما يعجبك. تبقى المفضلة على جهازك، وتسجيل الدخول يزامنها بين الأجهزة.',
+    'home.howStep5':
+      'عُد في أي وقت؛ ما حفظته وما استمعت إليه مؤخراً ينتظرك في مكتبتي.',
+    'home.whoTitle': 'لمن يساعد Lingua Audio',
+    'home.whoBody':
+      'صُمم لكل من يريد سماع لغة كما تُستخدم فعلاً: الطلاب المراجعين للامتحانات، والأشخاص الذين انتقلوا إلى بلد جديد، والمسافرين المستعدين لرحلة، والعائلات التي تربي أطفالاً ثنائيي اللغة، والمعلمين الذين يبحثون عن مادة استماع أصيلة للصف. يناسب أيضاً كل من يريد استماعاً هادئاً ومناسباً للعائلة من حول العالم. لا تحتاج إلى حساب للبدء، ويعمل على الهواتف والأجهزة اللوحية والحواسيب.',
+    'home.faqTitle': 'الأسئلة الشائعة',
+    'home.faqMore': 'المزيد من الأسئلة والأجوبة في',
+    'home.faqMoreLink': 'صفحة الأسئلة الشائعة',
+    'home.faqQ1': 'هل Lingua Audio مجاني؟',
+    'home.faqA1':
+      'نعم. Lingua Audio مجاني الاستخدام، ولا تحتاج إلى حساب لبدء الاستماع.',
+    'home.faqQ2': 'ماذا يمكنني أن أستمع إليه؟',
+    'home.faqA2':
+      'ثلاثة أشياء: محطات راديو مباشرة من حول العالم، وقصص كتب صوتية من الملك العام من LibriVox، وبودكاست من مصادر RSS عامة.',
+    'home.faqQ3': 'هل تستضيفون الصوت؟',
+    'home.faqA3':
+      'لا. نربط ببثوث الراديو العامة، والكتب الصوتية من الملك العام في LibriVox، والمصادر العامة للبودكاست نفسه، لذا يُبث الصوت دائماً من الناشر الأصلي.',
+    'home.faqQ4': 'هل أحتاج إلى حساب؟',
+    'home.faqA4':
+      'لا. المفضلة والمشغّل مؤخراً وقوائم التشغيل تعمل دون تسجيل دخول — تُحفظ على جهازك. تسجيل الدخول (بالبريد أو Google) يزامنها بين الأجهزة.',
+    'home.faqQ5': 'هل يمكنني إبطاء أو تسريع التشغيل؟',
+    'home.faqA5':
+      'نعم. تُشغَّل القصص والبودكاست من 0.75x إلى 2x، ويُحفظ موضعك لتكمل من حيث توقفت.',
+    'home.faqQ6': 'هل يعمل على الهاتف؟',
+    'home.faqA6':
+      'نعم — الموقع مصمم للهاتف أولاً ويعمل على الهواتف والأجهزة اللوحية والحواسيب.',
   },
   hi: {
     'nav.radio': 'रेडियो',
@@ -898,12 +2084,134 @@ const translations: Record<Locale, Dict> = {
     'common.error': 'कुछ ग़लत हो गया। फिर से कोशिश करें।',
     'common.popular': 'सबसे लोकप्रिय',
     'common.report': 'समस्या रिपोर्ट करें',
+    'nav.browse': 'ब्राउज़ करें',
+    'nav.mainMenu': 'मुख्य मेनू',
+    'a11y.title': 'सुगम्यता',
+    'a11y.highContrast': 'उच्च कंट्रास्ट',
+    'a11y.largerText': 'बड़ा टेक्स्ट',
+    'a11y.reduceMotion': 'गति कम करें',
+    'a11y.skipMain': 'मुख्य सामग्री पर जाएँ',
+    'a11y.skipPlayer': 'प्लेयर पर जाएँ',
+    'footer.browseStations': 'स्टेशन ब्राउज़ करें',
+    'footer.radioByCountry': 'देश के अनुसार रेडियो',
+    'footer.radioByGenre': 'शैली के अनुसार रेडियो',
+    'footer.radioByLanguage': 'भाषा के अनुसार रेडियो',
+    'footer.terms': 'उपयोग की शर्तें',
+    'footer.privacy': 'गोपनीयता नीति',
+    'footer.disclaimer':
+      'Lingua Audio सार्वजनिक रूप से उपलब्ध स्ट्रीम और स्रोतों से जोड़ता है। हम कॉपीराइट वाला ऑडियो होस्ट नहीं करते।',
+    'home.h1': 'दुनिया को मुफ़्त में सुनें',
+    'home.lead':
+      'लाइव रेडियो, पब्लिक-डोमेन कहानियाँ और पॉडकास्ट। परिवार के लिए उपयुक्त और उपयोग में आसान।',
+    'home.stationsListed': '{count} स्टेशन सूचीबद्ध हैं।',
+    'home.startListening': 'सुनना शुरू करें',
+    'home.loadingStations': 'स्टेशन लोड हो रहे हैं…',
+    'home.noStations': 'अभी कोई स्टेशन नहीं — पहले आयात के बाद दिखेंगे।',
+    'home.noStationsInLanguage': 'आपकी भाषा में अभी कोई स्टेशन नहीं मिला।',
+    'home.browseCountry': 'देश के अनुसार ब्राउज़ करें',
+    'home.allCountries': 'सभी देश और महाद्वीप',
+    'home.browseGenre': 'शैली के अनुसार ब्राउज़ करें',
+    'home.allGenres': 'सभी शैलियाँ',
+    'home.browseLanguage': 'भाषा के अनुसार ब्राउज़ करें',
+    'home.allLanguages': 'सभी भाषाएँ',
+    'home.storiesCardTitle': 'सुनने के लिए कहानियाँ',
+    'home.storiesCardText':
+      'LibriVox से मुफ़्त पब्लिक-डोमेन ऑडियोबुक, स्वयंसेवकों द्वारा पढ़ी गई।',
+    'home.podcastsCardTitle': 'पॉडकास्ट',
+    'home.podcastsCardText': 'खुले सार्वजनिक फ़ीड से कार्यक्रम, पूरे स्रोत श्रेय के साथ।',
+    'home.kindnessTitle': 'दयालुता कोना',
+    'home.kindnessText': 'छोटी दयालु सोच और शांत सुनना, एक ही कोमल जगह पर।',
+    'home.visitKindness': 'दयालुता कोना देखें',
+    'search.aria': 'स्टेशन खोजें',
+    'search.voice': 'आवाज़ से खोजें',
+    'search.listening': 'सुन रहा है…',
+    'search.voiceUnsupported':
+      'इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है। कृपया अपनी खोज लिखें।',
+    'station.unknownCountry': 'अज्ञात',
+    'station.addFavourite': 'पसंदीदा में जोड़ें',
+    'station.removeFavourite': 'पसंदीदा से हटाएँ',
+    'feedback.title': 'समस्या रिपोर्ट करें / आइडिया सुझाएँ',
+    'feedback.problem': 'समस्या',
+    'feedback.idea': 'आइडिया',
+    'feedback.placeholder': 'बताएँ क्या हुआ या आप क्या देखना चाहेंगे',
+    'feedback.email': 'आपका ईमेल (वैकल्पिक — केवल जवाब देने के लिए)',
+    'feedback.emailAria': 'आपका ईमेल (वैकल्पिक, केवल जवाब देने के लिए)',
+    'feedback.send': 'भेजें',
+    'feedback.sending': 'भेज रहे हैं…',
+    'feedback.thanks': 'धन्यवाद, हमें मिल गया। हम हर संदेश पढ़ते हैं।',
+    'feedback.error':
+      'क्षमा करें, भेजना विफल रहा। आपका टेक्स्ट अभी भी यहाँ है — कृपया फिर कोशिश करें।',
+    'player.audioPlayer': 'ऑडियो प्लेयर',
+    'player.buffering': 'बफ़र हो रहा है…',
+    'player.playing': 'चल रहा है',
+    'player.paused': 'रुका हुआ',
+    'player.tryAnother': 'दूसरा स्टेशन आज़माएँ',
+    'player.dismissError': 'त्रुटि बंद करें',
+    'player.similarSuggest': 'या इनमें से कोई मिलता-जुलता स्टेशन आज़माएँ:',
+    'player.remaining': 'शेष',
+    'player.minutes': 'मिनट',
+    'player.cancelTimer': 'टाइमर रद्द करें',
+    'player.shortcuts': 'कीबोर्ड शॉर्टकट',
+    'player.closeShortcuts': 'शॉर्टकट बंद करें',
+    'player.playPause': 'चलाएँ / रोकें',
+    'player.muteUnmute': 'म्यूट / अनम्यूट',
+    'player.volumeUpDown': 'आवाज़ बढ़ाएँ / घटाएँ',
+    'player.shortcutsIgnored': 'टेक्स्ट फ़ील्ड में लिखते समय शॉर्टकट नज़रअंदाज़ होते हैं।',
+    'home.aboutTitle': 'Lingua Audio क्या है?',
+    'home.aboutBody':
+      'Lingua Audio एक मुफ़्त वेबसाइट है जहाँ आप भाषा सीखते हुए दुनिया को सुन सकते हैं। यह तीन तरह का ऑडियो एक जगह लाती है: कई देशों के लाइव रेडियो स्टेशन, स्वयंसेवकों द्वारा पढ़ी गई पब्लिक-डोमेन ऑडियोबुक कहानियाँ, और खुले सार्वजनिक फ़ीड के पॉडकास्ट। कुछ खरीदना या इंस्टॉल करना नहीं है — साइट खोलें, प्ले दबाएँ, और ब्राउज़र में सुनें।',
+    'home.onePlaceTitle': 'रेडियो, कहानियाँ और पॉडकास्ट एक ही जगह मुफ़्त',
+    'home.onePlaceBody':
+      'लाइव रेडियो दिखाता है कि आज कोई भाषा असल में कैसे बोली जाती है: समाचार, टॉक शो, खेल और संगीत। कहानियाँ धीमी और स्पष्ट रूप से सुनाई जाती हैं, जो शब्दावली बनाते समय मदद करती हैं। पॉडकास्ट बीच में हैं, आपके चुने विषयों पर असली बातचीत के साथ। चूँकि ऑडियो मूल प्रसारकों और प्रकाशकों से आता है, आप एक ही लिखे कोर्स की जगह दुनिया भर की असली आवाज़ें और लहजे सुनते हैं।',
+    'home.chooseTitle': 'भाषा और स्तर कैसे चुनें',
+    'home.chooseBody':
+      'ब्राउज़ अनुभागों से शुरू करें। भाषा के अनुसार ब्राउज़ करें दिखाता है कि किन भाषाओं में स्टेशन हैं, और देश के अनुसार ब्राउज़ करें उन्हें प्रसारण स्थान से क्रम में रखता है, ताकि आप जाना-पहचाना लहजा या बिल्कुल नया चुन सकें। शुरू करने के लिए धाराप्रवाह होना ज़रूरी नहीं। अगर लाइव रेडियो बहुत तेज़ लगे, तो कुछ सौम्य चुनें — कोई सुनाई गई कहानी, या समाचार की जगह संगीत या टॉक स्टेशन। कहानियों और पॉडकास्ट में 0.75x से 2x तक प्लेबैक नियंत्रण हैं, ताकि आप किसी अंश को धीमा कर सकें, रोक सकें, दोहरा सकें और ठीक वहीं से जारी रख सकें जहाँ छोड़ा था।',
+    'home.howTitle': 'इसे कैसे उपयोग करें, कदम दर कदम',
+    'home.howStep1':
+      'ब्राउज़ अनुभागों से भाषा, देश या शैली चुनें, या ऊपर के सर्च बॉक्स में लिखें।',
+    'home.howStep2': 'सूची से कोई रेडियो स्टेशन, कहानी या पॉडकास्ट चुनें।',
+    'home.howStep3':
+      'प्ले दबाएँ — प्लेयर स्क्रीन के नीचे रहता है जब आप ब्राउज़ करते रहते हैं।',
+    'home.howStep4':
+      'जो पसंद हो उसे सहेजने के लिए दिल पर टैप करें। पसंदीदा आपके डिवाइस पर रहते हैं, और साइन इन करने पर डिवाइसों के बीच सिंक होते हैं।',
+    'home.howStep5':
+      'कभी भी लौटें; आपके सहेजे और हाल में सुने आइटम मेरी लाइब्रेरी में इंतज़ार कर रहे हैं।',
+    'home.whoTitle': 'Lingua Audio किसकी मदद करता है',
+    'home.whoBody':
+      'यह हर उस व्यक्ति के लिए है जो भाषा को वैसे सुनना चाहता है जैसे वह असल में बोली जाती है: परीक्षा की तैयारी करते छात्र, नए देश में जाकर बसे लोग, यात्रा की तैयारी करते यात्री, द्विभाषी बच्चे पालने वाले परिवार, और कक्षा के लिए असली श्रवण सामग्री ढूँढते शिक्षक। यह उन लोगों के लिए भी उपयुक्त है जो बस दुनिया भर से शांत, परिवार-अनुकूल सुनना चाहते हैं। शुरू करने के लिए खाते की ज़रूरत नहीं, और यह फ़ोन, टैबलेट और कंप्यूटर पर चलता है।',
+    'home.faqTitle': 'सामान्य प्रश्न',
+    'home.faqMore': 'और प्रश्न और उत्तर यहाँ हैं:',
+    'home.faqMoreLink': 'सामान्य प्रश्न पृष्ठ',
+    'home.faqQ1': 'क्या Lingua Audio मुफ़्त है?',
+    'home.faqA1':
+      'हाँ। Lingua Audio उपयोग के लिए मुफ़्त है, और सुनना शुरू करने के लिए खाते की ज़रूरत नहीं है।',
+    'home.faqQ2': 'मैं क्या सुन सकता/सकती हूँ?',
+    'home.faqA2':
+      'तीन चीज़ें: दुनिया भर के लाइव रेडियो स्टेशन, LibriVox की पब्लिक-डोमेन ऑडियोबुक कहानियाँ, और सार्वजनिक RSS फ़ीड के पॉडकास्ट।',
+    'home.faqQ3': 'क्या आप ऑडियो होस्ट करते हैं?',
+    'home.faqA3':
+      'नहीं। हम सार्वजनिक रेडियो स्ट्रीम, LibriVox की पब्लिक-डोमेन ऑडियोबुक और पॉडकास्ट के अपने सार्वजनिक फ़ीड से जोड़ते हैं, इसलिए ऑडियो हमेशा मूल प्रकाशक से स्ट्रीम होता है।',
+    'home.faqQ4': 'क्या मुझे खाते की ज़रूरत है?',
+    'home.faqA4':
+      'नहीं। पसंदीदा, हाल में चलाए गए और प्लेलिस्ट बिना साइन इन काम करते हैं — वे आपके डिवाइस पर सहेजे जाते हैं। साइन इन (ईमेल या Google) करने पर वे डिवाइसों के बीच सिंक होते हैं।',
+    'home.faqQ5': 'क्या मैं प्लेबैक धीमा या तेज़ कर सकता/सकती हूँ?',
+    'home.faqA5':
+      'हाँ। कहानियाँ और पॉडकास्ट 0.75x से 2x तक चलते हैं, और आपकी स्थिति सहेजी जाती है ताकि आप वहीं से जारी रख सकें जहाँ छोड़ा था।',
+    'home.faqQ6': 'क्या यह फ़ोन पर चलता है?',
+    'home.faqA6':
+      'हाँ — साइट मोबाइल-फ़र्स्ट डिज़ाइन है और फ़ोन, टैबलेट और डेस्कटॉप पर चलती है।',
   },
 };
 
 export function t(locale: string, key: string): string {
   const dict = translations[locale as Locale] || en;
   return dict[key] ?? en[key] ?? key;
+}
+
+/** English keys that a locale does not translate yet (it falls back to English). */
+export function missingKeys(locale: string): string[] {
+  const dict = translations[locale as Locale] || {};
+  return Object.keys(en).filter((key) => !(key in dict));
 }
 
 export type Translator = (key: string) => string;

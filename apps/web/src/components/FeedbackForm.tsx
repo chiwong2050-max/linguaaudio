@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import { Send } from 'lucide-react';
+import { useLocale } from './LocaleContext';
 
 const MAX_CHARS = 1000;
 
 export default function FeedbackForm() {
+  const { t } = useLocale();
   const [type, setType] = useState('problem');
   const [message, setMessage] = useState('');
   const [contact, setContact] = useState('');
@@ -43,7 +45,7 @@ export default function FeedbackForm() {
         role="status"
         aria-live="polite"
       >
-        Thanks, we got it. We read every note.
+        {t('feedback.thanks')}
       </p>
     );
   }
@@ -51,7 +53,7 @@ export default function FeedbackForm() {
   return (
     <form onSubmit={send} className="space-y-2">
       <label htmlFor="fb-type" className="block text-sm font-medium">
-        Report a problem / Suggest an idea
+        {t('feedback.title')}
       </label>
       <select
         id="fb-type"
@@ -59,8 +61,8 @@ export default function FeedbackForm() {
         onChange={(e) => setType(e.target.value)}
         className="border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 bg-transparent text-sm min-h-[44px]"
       >
-        <option value="problem">Problem</option>
-        <option value="idea">Idea</option>
+        <option value="problem">{t('feedback.problem')}</option>
+        <option value="idea">{t('feedback.idea')}</option>
       </select>
       <textarea
         id="fb-msg"
@@ -71,7 +73,7 @@ export default function FeedbackForm() {
         maxLength={MAX_CHARS}
         aria-describedby="fb-msg-count"
         className="w-full border border-gray-300 dark:border-gray-700 rounded-lg p-2 bg-transparent text-sm"
-        placeholder="Tell us what happened or what you'd like to see"
+        placeholder={t('feedback.placeholder')}
       />
       <p id="fb-msg-count" className="text-xs text-gray-400">
         {message.length}/{MAX_CHARS}
@@ -82,8 +84,8 @@ export default function FeedbackForm() {
         value={contact}
         onChange={(e) => setContact(e.target.value)}
         className="w-full border border-gray-300 dark:border-gray-700 rounded-lg p-2 bg-transparent text-sm min-h-[44px]"
-        placeholder="Your email (optional — only used to reply to you)"
-        aria-label="Your email (optional, only used to reply)"
+        placeholder={t('feedback.email')}
+        aria-label={t('feedback.emailAria')}
       />
       {/* Spam trap: hidden from real users; bots may fill it */}
       <input
@@ -101,7 +103,7 @@ export default function FeedbackForm() {
           role="alert"
           aria-live="assertive"
         >
-          Sorry, sending failed. Your text is still here — please try again.
+          {t('feedback.error')}
         </p>
       )}
       <button
@@ -109,7 +111,8 @@ export default function FeedbackForm() {
         disabled={state === 'sending'}
         className="inline-flex items-center gap-1 border border-gray-300 dark:border-gray-700 rounded-full px-4 py-2.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-50 min-h-[44px]"
       >
-        <Send size={14} aria-hidden /> {state === 'sending' ? 'Sending…' : 'Send'}
+        <Send size={14} aria-hidden />{' '}
+        {state === 'sending' ? t('feedback.sending') : t('feedback.send')}
       </button>
     </form>
   );

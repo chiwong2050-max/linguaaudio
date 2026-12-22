@@ -1,7 +1,17 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, useMemo } from 'react';
-import { LOCALES, LOCALE_NAMES, isLocale, dirFor, getTranslator, type Locale } from '@/lib/i18n';
+import { useRouter } from 'next/navigation';
+import {
+  LOCALES,
+  LOCALE_NAMES,
+  isLocale,
+  dirFor,
+  getTranslator,
+  localeFromPathname,
+  localePath,
+  type Locale,
+} from '@/lib/i18n';
 
 type LocaleState = {
   locale: Locale;
@@ -23,12 +33,23 @@ function detectLocale(): Locale {
   return 'en';
 }
 
-export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>('en');
+export function LocaleProvider({
+  children,
+  initialLocale = 'en',
+}: {
+  children: React.ReactNode;
+  initialLocale?: Locale;
+}) {
+  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  const router = useRouter();
 
-  // Detect browser language on mount, then apply any saved choice
+  // A language-prefixed URL wins, then the saved choice, then the browser language.
   useEffect(() => {
-    // Language-prefixed URL wins first (e.g. /es/... sets a cookie in middleware)
+    const fromUrl = localeFromPathname(window.location.pathname);
+    if (fromUrl) {
+      setLocaleState(fromUrl);
+      return;
+    }
     try {
       const match = document.cookie.match(/(?:^|;\s*)la-locale=([a-z]{2})/);
       if (match && isLocale(match[1])) {
@@ -36,7 +57,6 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
         return;
       }
     } catch {}
-    // Then the visitor's saved choice
     try {
       const saved = localStorage.getItem(LOCALE_KEY);
       if (saved && isLocale(saved)) {
@@ -58,6 +78,13 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(LOCALE_KEY, l);
     } catch {}
+    try {
+      document.cookie = `${LOCALE_KEY}=${l}; path=/; max-age=31536000; samesite=lax`;
+    } catch {}
+    // Keep the URL in sync so the server-rendered page matches the choice.
+    const target = `${localePath(l, window.location.pathname)}${window.location.search}${window.location.hash}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (target !== current) router.push(target);
   };
 
   const value = useMemo(

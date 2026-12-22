@@ -43,7 +43,7 @@ export const SITE_LOCALES = [
 export function alternatesFor(path: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const l of SITE_LOCALES) {
-    out[l] = l === 'en' ? urlFor(path) : urlFor(`/${l}${path}`);
+    out[l] = l === 'en' ? urlFor(path) : urlFor(`/${l}${path === '/' ? '' : path}`);
   }
   out['x-default'] = urlFor(path);
   return out;
