@@ -1,4 +1,5 @@
 import { getTopLanguages } from '@/lib/catalog';
+import { LANGUAGE_GUIDE_LINKS } from '@/lib/languageGuides';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import SearchBox from '@/components/StationCard';
@@ -30,6 +31,23 @@ export default async function LanguagesIndexPage() {
 
       {languages.length === 0 && (
         <p className="text-gray-500">No languages with working stations yet.</p>
+      )}
+
+      {LANGUAGE_GUIDE_LINKS.length > 0 && (
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          Language guides:{' '}
+          {LANGUAGE_GUIDE_LINKS.map((link, i) => (
+            <span key={link.href}>
+              {i > 0 && ' · '}
+              <Link
+                href={link.href}
+                className="underline hover:text-indigo-600 dark:hover:text-indigo-400"
+              >
+                {link.label}
+              </Link>
+            </span>
+          ))}
+        </p>
       )}
     </div>
   );
