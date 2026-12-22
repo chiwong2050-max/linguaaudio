@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import HomeClient from './HomeClient';
 import {
+  getAllStationLinks,
   getFeaturedStations,
   getTopCountries,
   getTopGenres,
@@ -41,11 +42,12 @@ const linkClass = 'underline text-indigo-600 dark:text-indigo-400';
 
 export default async function Home() {
   const locale = await getRequestLocale();
-  const [stations, countries, genres, languages] = await Promise.all([
+  const [stations, countries, genres, languages, stationIndex] = await Promise.all([
     getFeaturedStations(12),
     getTopCountries(24),
     getTopGenres(18),
     getTopLanguages(18),
+    getAllStationLinks(),
   ]);
 
   const faqs = FAQ_KEYS.map(([q, a]) => [t(locale, q), t(locale, a)] as const);
@@ -123,6 +125,25 @@ export default async function Home() {
             .
           </p>
         </div>
+
+        {stationIndex.length > 0 && (
+          <div className="border-t border-gray-200 dark:border-gray-800 pt-6">
+            <details>
+              <summary className="cursor-pointer text-lg font-semibold">
+                {t(locale, 'home.browseStations')} ({stationIndex.length.toLocaleString()})
+              </summary>
+              <ul className="mt-3 columns-1 sm:columns-2 lg:columns-3 gap-6 text-sm">
+                {stationIndex.map((s) => (
+                  <li key={s.slug} className="break-inside-avoid py-0.5">
+                    <a href={`/station/${s.slug}`} className="hover:underline">
+                      {s.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        )}
       </section>
     </>
   );

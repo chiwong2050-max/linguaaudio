@@ -43,6 +43,23 @@ export async function getFeaturedStations(limit = 12): Promise<StationSummary[]>
   }
 }
 
+export type StationLink = { slug: string; name: string };
+
+/**
+ * Every working station as a plain link target, A-Z. The homepage renders
+ * these as normal <a href> links so each station page is reachable from the
+ * homepage and no indexable station is orphaned from the rest of the site.
+ */
+export async function getAllStationLinks(): Promise<StationLink[]> {
+  try {
+    return (await sql`
+      SELECT slug, name FROM stations WHERE is_broken = false
+      ORDER BY LOWER(name), slug`) as StationLink[];
+  } catch {
+    return [];
+  }
+}
+
 /** Countries with working stations, most stocked first. */
 export async function getTopCountries(limit = 24): Promise<CountrySummary[]> {
   try {

@@ -111,7 +111,7 @@ export default function BottomPlayer() {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={p.station.favicon}
-            alt=""
+            alt={`${p.station.name} radio logo`}
             width={40}
             height={40}
             className="w-10 h-10 rounded object-cover bg-gray-100 dark:bg-gray-800"

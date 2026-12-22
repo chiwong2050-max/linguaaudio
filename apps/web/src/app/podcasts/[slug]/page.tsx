@@ -60,7 +60,7 @@ export default async function PodcastPage({ params }: { params: Promise<{ slug: 
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={podcast.artwork_url}
-            alt=""
+            alt={`${podcast.title} podcast artwork`}
             width={80}
             height={80}
             className="w-20 h-20 rounded-xl object-cover"
@@ -105,7 +105,7 @@ export default async function PodcastPage({ params }: { params: Promise<{ slug: 
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={p.artwork_url}
-                      alt=""
+                      alt={`${p.title} podcast artwork`}
                       width={36}
                       height={36}
                       className="w-9 h-9 rounded-lg object-cover flex-shrink-0"

@@ -7,6 +7,22 @@ import { SITE_IMAGE_URL, SITE_IMAGE_ALT, urlFor } from '@/lib/site';
 
 export const revalidate = 300;
 
+/**
+ * The root layout appends " — Lingua Audio" (15 characters) to page titles.
+ * Keep the page-specific part within 50 characters so the final <title> stays
+ * under ~65 characters and is not truncated in search results.
+ */
+const TITLE_MAX = 50;
+
+function stationTitle(name: string): string {
+  const withLive = `${name} live`;
+  if (withLive.length <= TITLE_MAX) return withLive;
+  if (name.length <= TITLE_MAX) return name;
+  const cut = name.slice(0, TITLE_MAX - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
 async function getStation(slug: string) {
   const rows =
     await sql`SELECT name, slug, country, countrycode, state, language, tags, favicon, is_broken FROM stations WHERE slug = ${slug} LIMIT 1`;
@@ -21,7 +37,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const s = await getStation(slug);
   if (!s) return { title: 'Station not found' };
-  const title = `${s.name} live`.slice(0, 60);
+  const title = stationTitle(s.name);
   const description = stationMetaDescription(s);
   return {
     title,

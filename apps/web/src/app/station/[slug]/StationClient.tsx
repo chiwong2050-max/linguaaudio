@@ -212,7 +212,7 @@ export default function StationClient({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={station.favicon}
-            alt=""
+            alt={`${station.name} radio logo`}
             width={80}
             height={80}
             className="w-20 h-20 rounded-xl object-cover"
