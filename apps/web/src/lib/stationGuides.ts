@@ -12,6 +12,8 @@ export type StationGuideStation = {
   state?: string | null;
   language?: string | null;
   tags?: string | null;
+  codec?: string | null;
+  bitrate?: number | null;
 };
 
 export type StationGuideFaq = { question: string; answer: string };
@@ -50,10 +52,15 @@ function capitalise(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-/** Display form of a tag: "ciudad de mexico" → "Ciudad de Mexico". */
+/** Short tags that read as acronyms, not words: "uk" → "UK". */
+const TAG_ACRONYMS = new Set(['uk', 'usa', 'us', 'bbc', 'fm', 'am', 'hd', 'tv', 'dj']);
+
+/** Display form of a tag: "ciudad de mexico" → "Ciudad de Mexico", "uk" → "UK". */
 function displayTag(tag: string): string {
+  const trimmed = tag.trim();
+  if (TAG_ACRONYMS.has(trimmed.toLowerCase())) return trimmed.toUpperCase();
   const small = new Set(['de', 'del', 'el', 'la', 'las', 'los', 'y']);
-  return tag
+  return trimmed
     .split(/\s+/)
     .map((word, i) =>
       i > 0 && small.has(word.toLowerCase()) ? word.toLowerCase() : capitalise(word)
@@ -122,8 +129,70 @@ const LA_B_GRANDE: StationGuide = {
   ],
 };
 
+const LBC_NEWS_SLUG = 'lbc-news-8e32c7';
+
+const LBC_NEWS: StationGuide = {
+  title: 'LBC News radio: listen live to London news',
+  heading: 'LBC News: FAQ',
+  description:
+    'Listen live to LBC News, a London news station in English from the United Kingdom. Free 48 kbps AAC stream in your browser on Lingua Audio, no sign-up.',
+  intro: (station) => {
+    const languages = listValues(station.language, 2).map(capitalise);
+    const tags = listValues(station.tags, 4).map(displayTag);
+    const place = placeFor(station);
+    const languagePart = languages.length ? ` in ${joinWords(languages)}` : '';
+    const placePart = place ? ` from ${place}` : '';
+    const tagPart = tags.length ? ` It is tagged ${joinWords(tags)} on Lingua Audio.` : '';
+    const quality = [clean(station.codec), station.bitrate ? `${station.bitrate} kbps` : '']
+      .filter(Boolean)
+      .join(' at ');
+    const qualityPart = quality ? ` It streams in ${quality}, sourced from Global Player.` : '';
+    return `LBC News is a news radio station${languagePart}${placePart}.${tagPart}${qualityPart} Press play on this page to listen: the stream is free in your browser, with no account and no app to install. You can favourite the station, add it to a playlist or share it. If the stream does not start, use the report form below and our team will check it.`;
+  },
+  faqs: (station) => {
+    const name = clean(station.name) || 'LBC News';
+    const languages = listValues(station.language, 3).map(capitalise);
+    const tags = listValues(station.tags, 6).map(displayTag);
+    const place = placeFor(station);
+    const quality = [clean(station.codec), station.bitrate ? `${station.bitrate} kbps` : '']
+      .filter(Boolean)
+      .join(' at ');
+    return [
+      {
+        question: `What kind of station is ${name}?`,
+        answer: tags.length
+          ? `It is a news radio station tagged ${joinWords(tags)}${languages.length ? `, broadcasting in ${joinWords(languages)}` : ''}${place ? ` from ${place}` : ''}.`
+          : `It is a news radio station${languages.length ? ` in ${joinWords(languages)}` : ''}${place ? ` from ${place}` : ''}.`,
+      },
+      {
+        question: `Where is ${name} based?`,
+        answer: place
+          ? `It is listed in ${place}. Its stream is provided through Global Player at globalplayer.com.`
+          : 'Its stream is provided through Global Player at globalplayer.com.',
+      },
+      {
+        question: `What audio quality does ${name} stream at?`,
+        answer: quality
+          ? `The Lingua Audio stream is ${quality}.`
+          : 'Lingua Audio plays the stream the station provides.',
+      },
+      {
+        question: `Is ${name} free to listen to?`,
+        answer:
+          'Yes. It plays free in your browser on Lingua Audio, with no account needed. If the stream does not start, use the report form on this page.',
+      },
+    ];
+  },
+  related: [
+    { href: '/radio/gb', label: 'Radio stations in the United Kingdom' },
+    { href: '/genre/news', label: 'News radio' },
+    { href: '/language/english', label: 'English-language radio' },
+  ],
+};
+
 const GUIDES: Record<string, StationGuide> = {
   [XEB_SLUG]: LA_B_GRANDE,
+  [LBC_NEWS_SLUG]: LBC_NEWS,
 };
 
 export function getStationGuide(slug: string): StationGuide | undefined {
@@ -137,6 +206,11 @@ const COUNTRY_SPOTLIGHTS: Record<string, CountrySpotlight> = {
     stationSlug: XEB_SLUG,
     label: 'La B Grande de México (XEB 1220 AM / 94.5 HD2)',
     blurb: 'From IMER in Ciudad de México, tagged baladas and bolero.',
+  },
+  GB: {
+    stationSlug: LBC_NEWS_SLUG,
+    label: 'LBC News (London news radio)',
+    blurb: 'Tagged news, London and UK, streaming in English at 48 kbps AAC.',
   },
 };
 
