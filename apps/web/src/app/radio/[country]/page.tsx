@@ -1,9 +1,11 @@
 import sql from '@/app/api/utils/sql';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import CountryBrowser from './CountryBrowser';
 import { getStationsPage, firstSearchParam } from '@/lib/catalog';
 import type { StationListResult } from '@/lib/catalog';
+import { getCountrySpotlight } from '@/lib/stationGuides';
 import { SITE_IMAGE_URL, SITE_IMAGE_ALT, urlFor, alternatesFor } from '@/lib/site';
 
 export const revalidate = 3600;
@@ -29,6 +31,13 @@ async function getWorkingCount(code: string) {
   const rows =
     await sql`SELECT COUNT(*)::int AS c FROM stations WHERE countrycode = ${code} AND is_broken = false`;
   return rows[0]?.c || 0;
+}
+
+/** Only link to a spotlight station while it is still in the catalogue. */
+async function getSpotlightStation(slug: string) {
+  const rows =
+    await sql`SELECT slug FROM stations WHERE slug = ${slug} AND is_broken = false LIMIT 1`;
+  return rows[0] || null;
 }
 
 export async function generateMetadata({
@@ -91,6 +100,9 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const indexable = working >= 3;
   const genreList = genres.map((g: any) => g.tag).join(', ');
 
+  const spotlight = getCountrySpotlight(c.code);
+  const spotlightStation = spotlight ? await getSpotlightStation(spotlight.stationSlug) : null;
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -116,6 +128,18 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
           ? `${working.toLocaleString()} working stations${genreList ? `, with strong coverage of ${genreList}` : ''}. Pick one and listen free.`
           : 'Stations from this country are being gathered. Check back soon.'}
       </p>
+      {spotlight && spotlightStation && (
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          Spotlight:{' '}
+          <Link
+            href={`/station/${spotlight.stationSlug}`}
+            className="underline hover:text-indigo-600 dark:hover:text-indigo-400"
+          >
+            {spotlight.label}
+          </Link>{' '}
+          {spotlight.blurb}
+        </p>
+      )}
       <CountryBrowser code={c.code} name={c.name} initial={initial as StationListResult} />
     </div>
   );

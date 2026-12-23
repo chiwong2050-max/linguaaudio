@@ -1,8 +1,10 @@
 import sql from '@/app/api/utils/sql';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import StationClient from './StationClient';
 import { getStationDetail } from '@/lib/catalog';
 import { stationMetaDescription } from '@/lib/stationSeo';
+import { getStationGuide, type StationGuide, type StationGuideStation } from '@/lib/stationGuides';
 import { SITE_IMAGE_URL, SITE_IMAGE_ALT, urlFor } from '@/lib/site';
 
 export const revalidate = 300;
@@ -37,8 +39,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const s = await getStation(slug);
   if (!s) return { title: 'Station not found' };
-  const title = stationTitle(s.name);
-  const description = stationMetaDescription(s);
+  const guide = getStationGuide(slug);
+  const title = guide ? guide.title : stationTitle(s.name);
+  const description = guide ? guide.description : stationMetaDescription(s);
   return {
     title,
     description,
@@ -61,15 +64,76 @@ export async function generateMetadata({
   };
 }
 
+/** FAQs and related hub links for stations that have an editorial guide. */
+function StationGuideQuestions({
+  guide,
+  station,
+}: {
+  guide: StationGuide;
+  station: StationGuideStation;
+}) {
+  const faqs = guide.faqs(station);
+  return (
+    <section className="space-y-3 border-t border-gray-200 dark:border-gray-800 pt-4">
+      <h2 className="text-lg font-semibold">{guide.heading}</h2>
+      <dl className="space-y-3">
+        {faqs.map((faq) => (
+          <div key={faq.question}>
+            <dt className="font-medium">{faq.question}</dt>
+            <dd className="text-sm text-gray-600 dark:text-gray-400">{faq.answer}</dd>
+          </div>
+        ))}
+      </dl>
+      <nav aria-label="Related pages" className="flex flex-wrap gap-2 text-sm">
+        {guide.related.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="px-3 py-1.5 rounded-full border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-900"
+          >
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+    </section>
+  );
+}
+
 export default async function StationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const detail = await getStationDetail(slug);
   if (!detail) return <div className="max-w-3xl mx-auto px-4 py-6">Station not found.</div>;
+  const guide = getStationGuide(slug);
+  const station = detail.station as StationGuideStation;
+  const faqs = guide ? guide.faqs(station) : [];
+  const faqJsonLd =
+    faqs.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+          })),
+        }
+      : null;
   return (
-    <StationClient
-      slug={slug}
-      initialData={detail}
-      pageUrl={urlFor(`/station/${detail.station.slug}`)}
-    />
+    <>
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
+      <StationClient
+        slug={slug}
+        initialData={detail}
+        pageUrl={urlFor(`/station/${detail.station.slug}`)}
+        intro={guide ? guide.intro(station) : undefined}
+      >
+        {guide && <StationGuideQuestions guide={guide} station={station} />}
+      </StationClient>
+    </>
   );
 }

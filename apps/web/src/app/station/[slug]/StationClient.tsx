@@ -82,10 +82,16 @@ export default function StationClient({
   slug,
   initialData,
   pageUrl,
+  intro,
+  children,
 }: {
   slug: string;
   initialData?: StationClientData;
   pageUrl?: string;
+  /** Longer editorial intro for stations with a guide, replacing the one-liner. */
+  intro?: string;
+  /** Extra server-rendered sections (station guide), shown above related stations. */
+  children?: React.ReactNode;
 }) {
   const p = usePlayer();
 
@@ -164,7 +170,7 @@ export default function StationClient({
   const countryHubHref = station.countrycode
     ? `/radio/${station.countrycode.toLowerCase()}`
     : '/radio';
-  const description = stationIntro(station);
+  const description = intro || stationIntro(station);
   let sourceHost = 'station website';
   if (station.homepage) {
     try {
@@ -367,6 +373,8 @@ export default function StationClient({
           </button>
         </form>
       )}
+
+      {children}
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">More stations like this</h2>
