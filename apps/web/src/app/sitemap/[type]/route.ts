@@ -7,6 +7,7 @@ import {
   getIndexableStories,
   getIndexablePodcasts,
 } from '../../api/utils/seo';
+import { publishedSections, topicSlug } from '@/lib/curatedVideos';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,6 +62,17 @@ export async function GET(request: Request, { params }: { params: Promise<{ type
     urls = rows.map((r) => ({
       loc: `${SITE_URL}/language/${encodeURIComponent(r.name.toLowerCase().replace(/\s+/g, '-'))}`,
     }));
+  } else if (type === 'videos') {
+    // Only populated hubs: /videos plus every topic with at least 2 videos.
+    const topics = publishedSections();
+    urls = topics.length
+      ? [
+          { loc: `${SITE_URL}/videos` },
+          ...topics.map((s) => ({
+            loc: `${SITE_URL}/videos/${topicSlug(s.language, s.topic)}`,
+          })),
+        ]
+      : [];
   } else if (type === 'stations') {
     const rows = await getIndexableStations();
     urls = rows

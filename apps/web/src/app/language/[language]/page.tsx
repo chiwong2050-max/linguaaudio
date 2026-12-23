@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LanguageBrowser from './LanguageBrowser';
+import LanguageLessonVideos from '@/components/LanguageLessonVideos';
 import { getStationsPage, firstSearchParam } from '@/lib/catalog';
 import type { StationListResult } from '@/lib/catalog';
 import {
@@ -199,6 +200,11 @@ export default async function LanguagePage({
             : 'Stations in this language are being gathered. Check back soon.'}
       </p>
       <LanguageBrowser language={name} initial={initial as StationListResult} />
+
+      <LanguageLessonVideos
+        language={decodeURIComponent(language).toLowerCase().replace(/\s+/g, '-')}
+        displayName={name}
+      />
 
       {faqs.length > 0 && (
         <section className="space-y-3">
