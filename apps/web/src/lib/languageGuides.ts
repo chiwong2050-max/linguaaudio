@@ -30,6 +30,8 @@ export type LanguageGuide = {
   heading: string;
   /** Station highlighted by the guide, if it is still in the catalogue. */
   stationSlug?: string;
+  /** Anchor text for the link from the language index; defaults to "<Language> radio guide". */
+  linkLabel?: string;
   description: (working: number) => string;
   intro: (data: LanguageGuideData) => string;
   faqs: (data: LanguageGuideData) => LanguageGuideFaq[];
@@ -122,8 +124,71 @@ const HUNGARIAN: LanguageGuide = {
   },
 };
 
+const SPANISH: LanguageGuide = {
+  title: 'Learn Spanish fast: lessons, podcasts & radio',
+  heading: 'Learn Spanish fast – free lessons, podcasts and radio',
+  linkLabel: 'Learn Spanish fast',
+  description: (working) =>
+    `Learn Spanish fast with ${working} live Spanish radio stations, beginner video lessons and Spanish-learning podcasts. Free on Lingua Audio, no sign-up.`.slice(
+      0,
+      155
+    ),
+  intro: ({ working, countries, genres }) => {
+    const countryPart = countries.length
+      ? ` Stations come from places such as ${joinWords(countries.slice(0, 3))}.`
+      : '';
+    const genrePart = genres.length
+      ? ` Stations are tagged with genres such as ${joinWords(genres.slice(0, 4))}.`
+      : '';
+    return `Looking for an accelerated Spanish course? This page brings the free pieces together: ${working} working Spanish-language radio stations, beginner pronunciation and phrase videos, and Spanish-learning podcasts such as Accelerated Spanish. Watch a short lesson to pick up a sound or a phrase, then leave a Spanish station playing in the background for immersion.${countryPart}${genrePart} Filter by genre or sort A–Z and newest to narrow the list. Everything streams free in your browser, with no sign-up.`;
+  },
+  faqs: ({ working, countries, genres }) => {
+    const faqs: LanguageGuideFaq[] = [
+      {
+        question: 'Is there a free accelerated Spanish course on Lingua Audio?',
+        answer:
+          'Lingua Audio is a free Spanish learning hub rather than a paid course: you can watch beginner pronunciation and phrase videos, listen to Spanish-learning podcasts such as Accelerated Spanish, and practise with live Spanish radio. No account is needed.',
+      },
+      {
+        question: 'How many Spanish radio stations are on Lingua Audio?',
+        answer: `${working} working stations broadcast in Spanish.${
+          countries.length
+            ? ` They come from places such as ${joinWords(countries.slice(0, 5))}.`
+            : ''
+        } The list on this page updates as stations are added or removed.`,
+      },
+      {
+        question: 'What can I listen to for Spanish immersion?',
+        answer: genres.length
+          ? `Stations are tagged with genres such as ${joinWords(genres.slice(0, 4))}. Use the genre filter and the A–Z or newest sorting to pick one, then leave it playing between lessons.`
+          : 'Use the genre filter and the A–Z or newest sorting to pick a station, then leave it playing between lessons.',
+      },
+      {
+        question: 'Do I need an account to listen to Spanish radio or podcasts?',
+        answer:
+          'No. Spanish radio stations, the beginner videos and podcast episodes all play free in your browser without signing up. Radio and podcast audio stream from the original publishers.',
+      },
+    ];
+    return faqs;
+  },
+  related: ({ genres }) => {
+    const links: LanguageGuideLink[] = [
+      { href: '/videos/spanish-pronunciation', label: 'Spanish pronunciation videos' },
+      { href: '/videos/spanish-phrases', label: 'Spanish beginner phrases' },
+      { href: '/podcasts?q=spanish', label: 'Spanish-learning podcasts' },
+      { href: '/language', label: 'Radio by language' },
+      { href: '/radio/es', label: 'Radio stations in Spain' },
+    ];
+    if (genres[0]) {
+      links.push({ href: `/genre/${encodeURIComponent(genres[0])}`, label: `${genres[0]} radio` });
+    }
+    return links;
+  },
+};
+
 const GUIDES: Record<string, LanguageGuide> = {
   Hungarian: HUNGARIAN,
+  Spanish: SPANISH,
 };
 
 export function getLanguageGuide(name: string): LanguageGuide | undefined {
@@ -132,5 +197,5 @@ export function getLanguageGuide(name: string): LanguageGuide | undefined {
 
 export const LANGUAGE_GUIDE_LINKS: LanguageGuideLink[] = Object.keys(GUIDES).map((name) => ({
   href: languageHubPath(name),
-  label: `${name} radio guide`,
+  label: GUIDES[name].linkLabel || `${name} radio guide`,
 }));
