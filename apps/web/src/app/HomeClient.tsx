@@ -199,6 +199,17 @@ export default function HomeClient({
           {t('home.visitKindness')}
         </Link>
       </section>
-    </div>
+
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">{t('home.videosTitle')}</h2>
+        <p className="text-gray-600 dark:text-gray-400">{t('home.videosBody')}</p>
+        <Link
+          href="/videos"
+          className="inline-flex items-center gap-1 rounded border border-indigo-600 text-indigo-600 dark:text-indigo-400 px-3 py-1 text-sm hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-400 dark:hover:text-white"
+        >
+          {t('home.videosLink')}
+        </Link>
+      </section>    </div>
   );
 }

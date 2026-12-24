@@ -9,21 +9,11 @@ import { useLocale, LOCALES, LOCALE_NAMES } from '@/components/LocaleContext';
 import { useA11y } from '@/components/A11yContext';
 
 const links = [
-  { href: '/browse-hub', key: 'nav.browse' },
   { href: '/radio', key: 'nav.radio' },
+  { href: '/videos', key: 'nav.videos' },
   { href: '/genre', key: 'nav.genres' },
-  { href: '/language', key: 'nav.languages' },
   { href: '/stories', key: 'nav.stories' },
-  { href: '/podcasts', key: 'nav.podcasts' },
-  { href: '/kindness', key: 'nav.kindness' },
-  { href: '/library', key: 'nav.library' },
   { href: '/about', key: 'nav.about' },
-  { href: '/accessibility', key: 'nav.accessibility' },
-  { href: '/credits', key: 'nav.credits' },
-  { href: '/faq', key: 'nav.faq' },
-  { href: '/terms', key: 'nav.terms' },
-  { href: '/privacy', key: 'nav.privacy' },
-  { href: '/contact', key: 'nav.contact' },
 ] as const;
 
 type Theme = 'light' | 'dark' | 'system';

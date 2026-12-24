@@ -167,6 +167,9 @@ const en: Dict = {
   'home.kindnessText':
     'Short kind reflections and calm listening, gathered in one gentle place.',
   'home.visitKindness': 'Visit the Kindness corner',
+  'home.videosTitle': 'Language learning videos',
+  'home.videosBody': 'Short, beginner-friendly lessons for the languages you hear on Lingua Audio radio. Every topic collects only hand-picked videos, with a study guide and a link back to the matching language page.',
+  'home.videosLink': 'Videos',
   'search.aria': 'Search stations',
   'search.voice': 'Search by voice',
   'search.listening': 'Listening…',
@@ -367,6 +370,9 @@ const translations: Record<Locale, Dict> = {
     'home.kindnessText':
       'Breves reflexiones amables y escucha tranquila, reunidas en un solo lugar.',
     'home.visitKindness': 'Visitar el Rincón de amabilidad',
+  'home.videosTitle': 'Videos de aprendizaje de idiomas',
+  'home.videosBody': 'Cortos lecciones para principiantes para los idiomas que escuchas en Lingua Audio radio. Cada tema reúne solo videos seleccionados a mano, con una guía de estudio y un enlace que lleva a la página del idioma correspondiente.',
+  'home.videosLink': 'Videos',
     'search.aria': 'Buscar emisoras',
     'search.voice': 'Buscar por voz',
     'search.listening': 'Escuchando…',
