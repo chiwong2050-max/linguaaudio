@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from 'next';
 import './global.css';
 import { Providers } from './providers';
 import SiteHeader from '@/components/SiteHeader';
+import SisterApps from '@/components/SisterApps';
 import BottomPlayer from '@/components/BottomPlayer';
 import FeedbackForm from '@/components/FeedbackForm';
 import { PlayerProvider } from '@/components/PlayerContext';
 import { SITE_URL, SITE_NAME, SITE_IMAGE_URL, SITE_IMAGE_ALT, urlFor } from '@/lib/site';
 import { getRequestLocale } from '@/lib/request-locale';
+import { getSisterApps } from '@/lib/sisterApps';
 import { dirFor, t } from '@/lib/i18n';
 
 export const metadata: Metadata = {
@@ -63,7 +65,7 @@ const footerLinks = [
 ] as const;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getRequestLocale();
+  const [locale, sisterApps] = await Promise.all([getRequestLocale(), getSisterApps()]);
 
   const websiteJsonLd = {
     '@context': 'https://schema.org',
@@ -115,6 +117,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <footer className="border-t border-gray-200 dark:border-gray-800 mt-8">
               <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
                 <FeedbackForm />
+                <SisterApps apps={sisterApps} heading={t(locale, 'footer.moreApps')} />
                 <nav aria-label="Footer" className="grid grid-cols-2 sm:grid-cols-3 gap-1 text-sm">
                   {footerLinks.map(([href, key]) => (
                     <a

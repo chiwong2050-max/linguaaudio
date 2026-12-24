@@ -143,6 +143,7 @@ const en: Dict = {
   'footer.radioByLanguage': 'Radio by language',
   'footer.terms': 'Terms of Use',
   'footer.privacy': 'Privacy Policy',
+  'footer.moreApps': 'More helpful apps from us',
   'footer.disclaimer':
     'Lingua Audio links to publicly available streams and feeds. We do not host copyrighted audio.',
   'home.h1': 'Listen to the world, free',
@@ -339,6 +340,7 @@ const translations: Record<Locale, Dict> = {
     'footer.radioByLanguage': 'Radio por idioma',
     'footer.terms': 'Términos de uso',
     'footer.privacy': 'Política de privacidad',
+    'footer.moreApps': 'Más aplicaciones útiles de nosotros',
     'footer.disclaimer':
       'Lingua Audio enlaza a transmisiones y fuentes disponibles públicamente. No alojamos audio con derechos de autor.',
     'home.h1': 'Escucha el mundo, gratis',
@@ -537,6 +539,7 @@ const translations: Record<Locale, Dict> = {
     'footer.radioByLanguage': 'Radio par langue',
     'footer.terms': "Conditions d'utilisation",
     'footer.privacy': 'Politique de confidentialité',
+    'footer.moreApps': 'Plus d’applications utiles de notre part',
     'footer.disclaimer':
       "Lingua Audio renvoie vers des flux et des sources publiquement disponibles. Nous n'hébergeons pas d'audio protégé par le droit d'auteur.",
     'home.h1': 'Écoutez le monde, gratuitement',
@@ -738,6 +741,7 @@ const translations: Record<Locale, Dict> = {
     'footer.radioByLanguage': 'Radio nach Sprache',
     'footer.terms': 'Nutzungsbedingungen',
     'footer.privacy': 'Datenschutzerklärung',
+    'footer.moreApps': 'Weitere hilfreiche Apps von uns',
     'footer.disclaimer':
       'Lingua Audio verlinkt öffentlich verfügbare Streams und Feeds. Wir hosten keine urheberrechtlich geschützten Audiodateien.',
     'home.h1': 'Hör die Welt, kostenlos',
@@ -936,6 +940,7 @@ const translations: Record<Locale, Dict> = {
     'footer.radioByLanguage': 'Rádio por idioma',
     'footer.terms': 'Termos de utilização',
     'footer.privacy': 'Política de privacidade',
+    'footer.moreApps': 'Mais aplicações úteis nossas',
     'footer.disclaimer':
       'A Lingua Audio liga a transmissões e fontes disponíveis publicamente. Não alojamos áudio protegido por direitos de autor.',
     'home.h1': 'Ouve o mundo, grátis',
@@ -1134,6 +1139,7 @@ const translations: Record<Locale, Dict> = {
     'footer.radioByLanguage': 'Radio per lingua',
     'footer.terms': 'Termini di utilizzo',
     'footer.privacy': 'Informativa sulla privacy',
+    'footer.moreApps': 'Altre app utili da noi',
     'footer.disclaimer':
       'Lingua Audio collega flussi e fonti disponibili pubblicamente. Non ospitiamo audio protetto da copyright.',
     'home.h1': 'Ascolta il mondo, gratis',
@@ -1330,6 +1336,7 @@ const translations: Record<Locale, Dict> = {
     'footer.radioByLanguage': '按语言浏览电台',
     'footer.terms': '使用条款',
     'footer.privacy': '隐私政策',
+    'footer.moreApps': '我们提供的更多实用应用',
     'footer.disclaimer':
       'Lingua Audio 链接到公开可用的音频流和来源。我们不托管受版权保护的音频。',
     'home.h1': '免费聆听世界',
@@ -1516,6 +1523,7 @@ const translations: Record<Locale, Dict> = {
     'footer.radioByLanguage': '言語別のラジオ',
     'footer.terms': '利用規約',
     'footer.privacy': 'プライバシーポリシー',
+    'footer.moreApps': 'お役立ちアプリをさらに',
     'footer.disclaimer':
       'Lingua Audio は公開されているストリームやフィードにリンクしています。著作権のある音声はホストしていません。',
     'home.h1': '世界を無料で聴こう',
@@ -1712,6 +1720,7 @@ const translations: Record<Locale, Dict> = {
     'footer.radioByLanguage': '언어별 라디오',
     'footer.terms': '이용약관',
     'footer.privacy': '개인정보 처리방침',
+    'footer.moreApps': '저희의 유용한 앱 더 보기',
     'footer.disclaimer':
       'Lingua Audio는 공개적으로 이용 가능한 스트림과 피드에 연결합니다. 저작권이 있는 오디오는 호스팅하지 않습니다.',
     'home.h1': '세상을 무료로 들어보세요',
@@ -1906,6 +1915,7 @@ const translations: Record<Locale, Dict> = {
     'footer.radioByLanguage': 'الراديو حسب اللغة',
     'footer.terms': 'شروط الاستخدام',
     'footer.privacy': 'سياسة الخصوصية',
+    'footer.moreApps': 'المزيد من التطبيقات المفيدة منا',
     'footer.disclaimer':
       'يربط Lingua Audio ببثوث ومصادر متاحة للعموم. نحن لا نستضيف صوتاً محمياً بحقوق النشر.',
     'home.h1': 'استمع إلى العالم مجاناً',
@@ -2098,6 +2108,7 @@ const translations: Record<Locale, Dict> = {
     'footer.radioByLanguage': 'भाषा के अनुसार रेडियो',
     'footer.terms': 'उपयोग की शर्तें',
     'footer.privacy': 'गोपनीयता नीति',
+    'footer.moreApps': 'हमारी ओर से और उपयोगी ऐप्स',
     'footer.disclaimer':
       'Lingua Audio सार्वजनिक रूप से उपलब्ध स्ट्रीम और स्रोतों से जोड़ता है। हम कॉपीराइट वाला ऑडियो होस्ट नहीं करते।',
     'home.h1': 'दुनिया को मुफ़्त में सुनें',
