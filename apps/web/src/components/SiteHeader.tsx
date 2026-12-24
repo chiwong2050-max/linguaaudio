@@ -85,6 +85,11 @@ export default function SiteHeader() {
                 {t(l.key)}
               </Link>
             ))}
+            {open && (
+              <div className="px-3 py-3 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-sm">
+                {t('nav.more')}
+              </div>
+            )}
           </div>
           <div className="max-w-5xl mx-auto px-4 pb-4 flex flex-wrap items-center gap-2">
             <span className="text-sm text-gray-500 dark:text-gray-400 mr-1">{t('nav.theme')}:</span>

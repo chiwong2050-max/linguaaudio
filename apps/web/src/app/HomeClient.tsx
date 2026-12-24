@@ -200,6 +200,16 @@ export default function HomeClient({
         </Link>
       </section>
 
+      <section className="grid sm:grid-cols-2 gap-4">
+        <Link
+          href="/videos"
+          className="border border-gray-200 dark:border-gray-800 rounded-xl p-4 hover:bg-gray-50 dark:hover:bg-gray-900"
+        >
+          <video className="h-12 w-auto text-indigo-600 dark:text-indigo-400 mb-2" aria-hidden />
+          <h2 className="font-semibold text-lg">{t('home.videosTileTitle')}</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('home.videosTileText')}</p>
+        </Link>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">{t('home.videosTitle')}</h2>
@@ -210,6 +220,7 @@ export default function HomeClient({
         >
           {t('home.videosLink')}
         </Link>
-      </section>    </div>
+      </section>
+    </div>
   );
 }
