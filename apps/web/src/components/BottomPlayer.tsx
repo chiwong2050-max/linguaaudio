@@ -114,6 +114,8 @@ export default function BottomPlayer() {
             alt={`${p.station.name} radio logo`}
             width={40}
             height={40}
+            loading="lazy"
+            decoding="async"
             className="w-10 h-10 rounded object-cover bg-gray-100 dark:bg-gray-800"
           />
         ) : (

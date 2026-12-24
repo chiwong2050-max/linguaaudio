@@ -60,6 +60,8 @@ export function StationCardView({ station }: { station: StationCard }) {
             alt={`${station.name} radio logo`}
             width={48}
             height={48}
+            loading="lazy"
+            decoding="async"
             className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
             onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
           />
