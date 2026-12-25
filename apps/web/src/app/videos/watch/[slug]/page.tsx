@@ -35,7 +35,7 @@ function kindLabel(section: CuratedSection): string {
 }
 
 function videoPageUrl(slug: string): string {
-  return urlFor(`/videos/watch/${slug}/`);
+  return urlFor(`/videos/watch/${slug}`);
 }
 
 function metaDescription(video: CuratedVideo, section: CuratedSection): string {

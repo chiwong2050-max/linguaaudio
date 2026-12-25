@@ -74,7 +74,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ type
               loc: `${SITE_URL}/videos/${topicSlug(s.language, s.topic)}`,
             })),
             ...pages.map((p) => ({
-              loc: `${SITE_URL}${videoPagePath(p.video)}/`,
+              loc: `${SITE_URL}${videoPagePath(p.video)}`,
             })),
           ]
         : [];

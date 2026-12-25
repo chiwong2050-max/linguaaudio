@@ -15,7 +15,8 @@ export const SITE_NAME = 'Lingua Audio';
 
 /** Absolute URL for a path, e.g. urlFor('/radio/au') → https://linguaaudio.com/radio/au */
 export function urlFor(path: string): string {
-  return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+  const cleanPath = path.toLowerCase();
+  return `${SITE_URL}${cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`}`;
 }
 
 /** Default share preview image (og:image / twitter:image) for pages without their own artwork. */

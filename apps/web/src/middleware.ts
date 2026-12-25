@@ -11,6 +11,18 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const requestHeaders = new Headers(request.headers);
 
+  // Redirect www to bare domain
+  if (pathname === '/') {
+    const host = request.nextUrl.hostname;
+    if (host.startsWith('www.')) {
+      const bareHost = host.replace('www.', '');
+      const httpsUrl = new URL(request.nextUrl);
+      httpsUrl.hostname = bareHost;
+      httpsUrl.pathname = '/';
+      return NextResponse.redirect(httpsUrl.toString(), 301);
+    }
+  }
+
   const fromUrl = localeFromPathname(pathname);
   const fromCookie = request.cookies.get('la-locale')?.value;
   const locale = fromUrl || (fromCookie && isLocale(fromCookie) ? fromCookie : 'en');

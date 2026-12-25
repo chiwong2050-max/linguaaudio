@@ -52,6 +52,7 @@ export function localePath(locale: Locale, pathname: string): string {
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  'nav.home': 'Home',
   'nav.radio': 'Radio',
   'nav.genres': 'Genres',
   'nav.languages': 'Languages',
@@ -254,6 +255,7 @@ const en: Dict = {
 const translations: Record<Locale, Dict> = {
   en,
   es: {
+    'nav.home': 'Inicio',
     'nav.radio': 'Radio',
     'nav.genres': 'Géneros',
     'nav.languages': 'Idiomas',
@@ -456,6 +458,7 @@ const translations: Record<Locale, Dict> = {
       'Sí: el sitio está diseñado primero para móviles y funciona en teléfonos, tabletas y ordenadores.',
   },
   fr: {
+    'nav.home': 'Accueil',
     'nav.radio': 'Radio',
     'nav.genres': 'Genres',
     'nav.languages': 'Langues',
@@ -661,6 +664,7 @@ const translations: Record<Locale, Dict> = {
       'Oui : le site est pensé d’abord pour le mobile et fonctionne sur téléphones, tablettes et ordinateurs.',
   },
   de: {
+    'nav.home': 'Start',
     'nav.radio': 'Radio',
     'nav.genres': 'Genres',
     'nav.languages': 'Sprachen',
@@ -863,6 +867,7 @@ const translations: Record<Locale, Dict> = {
       'Ja – die Seite ist mobil-first gestaltet und funktioniert auf Handys, Tablets und Desktops.',
   },
   pt: {
+    'nav.home': 'Início',
     'nav.radio': 'Rádio',
     'nav.genres': 'Géneros',
     'nav.languages': 'Idiomas',
@@ -1850,6 +1855,7 @@ const translations: Record<Locale, Dict> = {
       '네. 모바일 우선으로 설계되어 휴대폰, 태블릿, 데스크톱에서 작동합니다.',
   },
   ar: {
+    'nav.home': 'الرئيسية',
     'nav.radio': 'راديو',
     'nav.genres': 'الأنواع',
     'nav.languages': 'اللغات',
@@ -2046,6 +2052,7 @@ const translations: Record<Locale, Dict> = {
       'نعم — الموقع مصمم للهاتف أولاً ويعمل على الهواتف والأجهزة اللوحية والحواسيب.',
   },
   hi: {
+    'nav.home': 'होम',
     'nav.radio': 'रेडियो',
     'nav.genres': 'शैलियाँ',
     'nav.languages': 'भाषाएँ',
