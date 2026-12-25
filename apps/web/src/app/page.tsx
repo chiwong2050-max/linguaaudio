@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import HomeClient from './HomeClient';
+import StationIndex from './StationIndex';
 import {
   getAllStationLinks,
   getFeaturedStations,
@@ -132,15 +133,7 @@ export default async function Home() {
               <summary className="cursor-pointer text-lg font-semibold">
                 {t(locale, 'home.browseStations')} ({stationIndex.length.toLocaleString()})
               </summary>
-              <ul className="mt-3 columns-1 sm:columns-2 lg:columns-3 gap-6 text-sm">
-                {stationIndex.map((s) => (
-                  <li key={s.slug} className="break-inside-avoid py-0.5">
-                    <a href={`/station/${s.slug}`} className="hover:underline">
-                      {s.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <StationIndex links={stationIndex.map(({ slug, name }) => [slug, name] as const)} />
             </details>
           </div>
         )}
