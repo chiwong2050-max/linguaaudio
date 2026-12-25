@@ -199,6 +199,13 @@ export default async function LanguagePage({
             ? `${working.toLocaleString()} working stations broadcasting in ${name}${countryList ? `, especially in ${countryList}` : ''}. Pick one and listen free.`
             : 'Stations in this language are being gathered. Check back soon.'}
       </p>
+      {guideData && guide?.miniGuide ? (
+        <section className="space-y-3" data-growth="growth-theme-3">
+          <p
+            dangerouslySetInnerHTML={{ __html: guide?.miniGuide(guideData) ?? '' }}
+          />
+        </section>
+      ) : null}
       <LanguageBrowser language={name} initial={initial as StationListResult} />
 
       <LanguageLessonVideos

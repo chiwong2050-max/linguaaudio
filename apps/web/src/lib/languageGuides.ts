@@ -34,6 +34,8 @@ export type LanguageGuide = {
   linkLabel?: string;
   description: (working: number) => string;
   intro: (data: LanguageGuideData) => string;
+  /** Short plain-English mini-guide about the language (120-250 words), rendered as a dedicated section. */
+  miniGuide: (data: LanguageGuideData) => string;
   faqs: (data: LanguageGuideData) => LanguageGuideFaq[];
   related: (data: LanguageGuideData) => LanguageGuideLink[];
 };
@@ -64,6 +66,15 @@ const HUNGARIAN: LanguageGuide = {
       0,
       155
     ),
+  miniGuide: ({ working, countries, station }) => {
+    const countryPart = countries.length
+      ? `The best-represented countries are ${joinWords(countries.slice(0, 3))}.`
+      : '';
+    const genrePart = station?.tags
+      ? ` Stations are tagged ${joinWords(tagList(station.tags, 3))}.`
+      : '';
+    return `Discover Hungarian radio through this free one-stop hub: ${working} working Hungarian-language radio stations stream live in your browser with no sign-up. ${genrePart}${countryPart} Listen to Oxygen Magyar Zene or explore other stations by genre or country. Every station plays free, with no account needed. <a href="/language/hu" className="underline text-indigo-600 dark:hover:text-indigo-400">Hungarian radio stations</a> page.`;
+  },
   intro: ({ working, countries, genres, station }) => {
     const countryPart = countries.length
       ? ` The best-represented countries are ${joinWords(countries.slice(0, 3))}.`
@@ -133,6 +144,15 @@ const SPANISH: LanguageGuide = {
       0,
       155
     ),
+  miniGuide: ({ working, countries, genres }) => {
+    const countryPart = countries.length
+      ? `Stations come from places such as ${joinWords(countries.slice(0, 3))}.`
+      : '';
+    const genrePart = genres.length
+      ? `Stations are tagged with genres such as ${joinWords(genres.slice(0, 4))}.`
+      : '';
+    return `Learn Spanish faster with this free one-stop hub: ${working} working Spanish-language radio stations stream live in your browser with no sign-up. Beginner pronunciation and phrase videos help you pick up sounds and phrases quickly, while Spanish-learning podcasts such as Accelerated Spanish provide structured listening practice. Filter by ${genrePart}${countryPart} and sort A–Z or by newest to find the right station for immersion. Every resource on this page is free, with no account needed. <a href="/videos/spanish-pronunciation" className="underline text-indigo-600 dark:hover:text-indigo-400">Spanish pronunciation videos</a> and <a href="/videos/spanish-phrases" className="underline text-indigo-600 dark:hover:text-indigo-400">Spanish beginner phrases</a> are available to watch inline, or <a href="/podcasts?q=spanish" className="underline text-indigo-600 dark:hover:text-indigo-400">Spanish-learning podcasts</a> can be filtered by topic.`;
+  },
   intro: ({ working, countries, genres }) => {
     const countryPart = countries.length
       ? ` Stations come from places such as ${joinWords(countries.slice(0, 3))}.`
