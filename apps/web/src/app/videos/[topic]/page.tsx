@@ -13,6 +13,8 @@ import {
   topicLabel,
   topicSlug,
   videoDescription,
+  videoEmbedUrl,
+  videoPagePath,
 } from '@/lib/curatedVideos';
 import { guideDescription, guideForSection } from '@/lib/videoGuides';
 import { SITE_IMAGE_ALT, SITE_IMAGE_URL, urlFor } from '@/lib/site';
@@ -91,8 +93,8 @@ export default async function VideoTopicPage({ params }: { params: Promise<Topic
           thumbnailUrl: video.thumb,
           uploadDate: CURATED_GENERATED_DATE,
           ...(duration ? { duration } : {}),
-          embedUrl: `https://www.youtube-nocookie.com/embed/${video.id}`,
-          contentUrl: video.watch_url,
+          embedUrl: videoEmbedUrl(video),
+          contentUrl: urlFor(videoPagePath(video)),
         },
       };
     }),

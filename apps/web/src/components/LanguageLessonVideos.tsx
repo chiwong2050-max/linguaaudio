@@ -41,8 +41,8 @@ export default function LanguageLessonVideos({
           Learn {displayName}: beginner pronunciation &amp; phrase videos
         </h2>
         <p className="text-sm text-gray-600 dark:text-gray-400">
-          Free beginner lessons picked for {displayName} learners. Press play to load a video, or
-          open it on YouTube.
+          Free beginner lessons picked for {displayName} learners. Press play to watch inline, or
+          open a video page for study tips and related lessons.
         </p>
       </div>
       <VideoCollection groups={groups} />

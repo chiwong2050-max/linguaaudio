@@ -1,18 +1,28 @@
 'use client';
 
 import { useState } from 'react';
-import { ExternalLink, Play } from 'lucide-react';
+import Link from 'next/link';
+import { Play } from 'lucide-react';
 import type { CuratedVideo } from '@/lib/curatedVideos';
-import { formatDuration } from '@/lib/curatedVideos';
+import { formatDuration, videoEmbedSrc, videoPagePath } from '@/lib/videoUtils';
 
 /**
  * Lite click-to-play YouTube embed: only the thumbnail is loaded on page load.
  * The youtube-nocookie iframe is created after the visitor presses play.
+ * No outbound YouTube links: the title points to the video's on-site page.
  */
-export default function LiteYouTube({ video }: { video: CuratedVideo }) {
+export default function LiteYouTube({
+  video,
+  showTitle = true,
+  showCredit = true,
+}: {
+  video: CuratedVideo;
+  showTitle?: boolean;
+  showCredit?: boolean;
+}) {
   const [playing, setPlaying] = useState(false);
   const duration = formatDuration(video.duration_s);
-  const embedSrc = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`;
+  const embedSrc = videoEmbedSrc(video);
 
   return (
     <figure className="space-y-2">
@@ -22,7 +32,7 @@ export default function LiteYouTube({ video }: { video: CuratedVideo }) {
             src={embedSrc}
             title={video.title}
             className="absolute inset-0 h-full w-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             loading="lazy"
           />
@@ -53,21 +63,23 @@ export default function LiteYouTube({ video }: { video: CuratedVideo }) {
           </button>
         )}
       </div>
-      <figcaption className="space-y-1">
-        <p className="text-sm leading-snug font-medium">{video.title}</p>
-        <p className="text-xs text-gray-500 dark:text-gray-400">
-          {video.channel}
-          {duration ? ` · ${duration}` : ''}
-        </p>
-        <a
-          href={video.watch_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs text-indigo-600 hover:underline dark:text-indigo-400"
-        >
-          Watch on YouTube <ExternalLink size={12} aria-hidden />
-        </a>
-      </figcaption>
+      {(showTitle || showCredit) && (
+        <figcaption className="space-y-1">
+          {showTitle && (
+            <p className="text-sm leading-snug font-medium">
+              <Link href={videoPagePath(video)} className="hover:underline">
+                {video.title}
+              </Link>
+            </p>
+          )}
+          {showCredit && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Credit: {video.channel}
+              {duration ? ` · ${duration}` : ''}
+            </p>
+          )}
+        </figcaption>
+      )}
     </figure>
   );
 }

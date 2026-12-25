@@ -6,16 +6,37 @@
  * videos in that file are ever shown.
  */
 import curated from '@/data/curated-videos.json';
+import {
+  formatDuration,
+  formatDurationIso,
+  slugifyVideoTitle,
+  videoEmbedSrc,
+  videoEmbedUrl,
+  videoPagePath,
+  videoPageSlug,
+} from './videoUtils';
+
+export {
+  formatDuration,
+  formatDurationIso,
+  slugifyVideoTitle,
+  videoEmbedSrc,
+  videoEmbedUrl,
+  videoPagePath,
+  videoPageSlug,
+};
 
 export type CuratedVideo = {
   id: string;
   title: string;
   channel: string;
   duration_s: number;
-  watch_url: string;
   embed_url: string;
   thumb: string;
 };
+
+/** Raw JSON entries still carry a legacy watch_url; never pass it to the UI. */
+type RawCuratedVideo = CuratedVideo & { watch_url?: string };
 
 export type CuratedTopic = 'pronunciation' | 'phrases';
 
@@ -29,9 +50,20 @@ export type CuratedSection = {
   videos: CuratedVideo[];
 };
 
-type RawSection = Omit<CuratedSection, 'key'>;
+type RawSection = Omit<CuratedSection, 'key' | 'videos'> & { videos: RawCuratedVideo[] };
 
 const RAW_SECTIONS = curated.sections as Record<string, RawSection>;
+
+function cleanVideo(video: RawCuratedVideo): CuratedVideo {
+  return {
+    id: video.id,
+    title: video.title,
+    channel: video.channel,
+    duration_s: video.duration_s,
+    embed_url: video.embed_url,
+    thumb: video.thumb,
+  };
+}
 
 /** ISO timestamp the curation was generated; used as the VideoObject uploadDate fallback. */
 export const CURATED_GENERATED_AT: string = curated.generated_at;
@@ -40,6 +72,7 @@ export const CURATED_GENERATED_DATE: string = CURATED_GENERATED_AT.slice(0, 10);
 export const ALL_SECTIONS: CuratedSection[] = Object.entries(RAW_SECTIONS).map(([key, s]) => ({
   key,
   ...s,
+  videos: s.videos.map(cleanVideo),
 }));
 
 const LANGUAGE_NAMES = new Map<string, string>();
@@ -135,30 +168,66 @@ export function siblingSections(section: CuratedSection, limit = 6): CuratedSect
     .slice(0, limit);
 }
 
-/** "36:31" (or "1:02:03" for hour-long lessons). */
-export function formatDuration(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds <= 0) return '';
-  const s = Math.round(seconds);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  const mm = h > 0 ? String(m).padStart(2, '0') : String(m);
-  return `${h > 0 ? `${h}:` : ''}${mm}:${String(sec).padStart(2, '0')}`;
-}
-
-/** ISO 8601 duration for schema.org VideoObject, e.g. 2191 -> "PT36M31S". */
-export function formatDurationIso(seconds: number): string | undefined {
-  if (!Number.isFinite(seconds) || seconds <= 0) return undefined;
-  const s = Math.round(seconds);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  return `PT${h > 0 ? `${h}H` : ''}${m > 0 ? `${m}M` : ''}${sec > 0 ? `${sec}S` : ''}` || 'PT0S';
-}
-
 /** VideoObject description built from the curated title and channel. */
 export function videoDescription(video: CuratedVideo, section: CuratedSection): string {
   const language = languageDisplayName(section.language);
   const kind = section.topic === 'phrases' ? 'beginner phrases' : 'pronunciation';
   return `"${video.title}" is a ${kind} lesson for ${language} learners, presented by ${video.channel}.`;
+}
+
+export type CuratedVideoPage = {
+  video: CuratedVideo;
+  /** Primary section for the video; duplicated videos keep the first section in the data file. */
+  section: CuratedSection;
+  slug: string;
+  /** Every section that lists this video. */
+  sections: CuratedSection[];
+};
+
+const VIDEO_PAGES_BY_ID = new Map<string, CuratedVideoPage>();
+for (const section of ALL_SECTIONS) {
+  for (const video of section.videos) {
+    const existing = VIDEO_PAGES_BY_ID.get(video.id);
+    if (existing) {
+      if (!existing.sections.includes(section)) existing.sections.push(section);
+      continue;
+    }
+    VIDEO_PAGES_BY_ID.set(video.id, {
+      video,
+      section,
+      slug: videoPageSlug(video),
+      sections: [section],
+    });
+  }
+}
+
+const ALL_VIDEO_PAGES = Array.from(VIDEO_PAGES_BY_ID.values());
+const VIDEO_PAGE_BY_SLUG = new Map(ALL_VIDEO_PAGES.map((page) => [page.slug, page]));
+
+export function allVideoPages(): CuratedVideoPage[] {
+  return ALL_VIDEO_PAGES;
+}
+
+export function getVideoPage(slug: string): CuratedVideoPage | undefined {
+  return VIDEO_PAGE_BY_SLUG.get(slug);
+}
+
+/** Up to `limit` related on-site video pages, preferring the same topic and language. */
+export function relatedVideoPages(page: CuratedVideoPage, limit = 6): CuratedVideoPage[] {
+  const { section } = page;
+  const scored = ALL_VIDEO_PAGES.filter((candidate) => candidate.video.id !== page.video.id).map(
+    (candidate, index) => {
+      let score = 4;
+      if (candidate.sections.some((s) => s.key === section.key)) score = 0;
+      else if (
+        candidate.sections.some((s) => s.language === section.language && s.topic === section.topic)
+      )
+        score = 1;
+      else if (candidate.sections.some((s) => s.language === section.language)) score = 2;
+      else if (candidate.sections.some((s) => s.topic === section.topic)) score = 3;
+      return { candidate, score, index };
+    }
+  );
+  scored.sort((a, b) => a.score - b.score || a.index - b.index);
+  return scored.slice(0, limit).map((entry) => entry.candidate);
 }

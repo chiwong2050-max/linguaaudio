@@ -7,7 +7,7 @@ import {
   getIndexableStories,
   getIndexablePodcasts,
 } from '../../api/utils/seo';
-import { publishedSections, topicSlug } from '@/lib/curatedVideos';
+import { allVideoPages, publishedSections, topicSlug, videoPagePath } from '@/lib/curatedVideos';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,16 +63,21 @@ export async function GET(request: Request, { params }: { params: Promise<{ type
       loc: `${SITE_URL}/language/${encodeURIComponent(r.name.toLowerCase().replace(/\s+/g, '-'))}`,
     }));
   } else if (type === 'videos') {
-    // Only populated hubs: /videos plus every topic with at least 2 videos.
+    // Populated hubs plus every curated video's own on-site SEO page.
     const topics = publishedSections();
-    urls = topics.length
-      ? [
-          { loc: `${SITE_URL}/videos` },
-          ...topics.map((s) => ({
-            loc: `${SITE_URL}/videos/${topicSlug(s.language, s.topic)}`,
-          })),
-        ]
-      : [];
+    const pages = allVideoPages();
+    urls =
+      topics.length || pages.length
+        ? [
+            { loc: `${SITE_URL}/videos` },
+            ...topics.map((s) => ({
+              loc: `${SITE_URL}/videos/${topicSlug(s.language, s.topic)}`,
+            })),
+            ...pages.map((p) => ({
+              loc: `${SITE_URL}${videoPagePath(p.video)}/`,
+            })),
+          ]
+        : [];
   } else if (type === 'stations') {
     const rows = await getIndexableStations();
     urls = rows
