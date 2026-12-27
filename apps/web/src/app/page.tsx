@@ -71,7 +71,10 @@ export default async function Home() {
         initialGenres={genres}
         initialLanguages={languages}
       />
-      <section className="max-w-5xl mx-auto px-4 pb-10 space-y-8">
+      <section className="max-w-5xl mx-auto px-4 pb-10 space-y-4">
+        <details className="rounded-xl border border-gray-200 dark:border-gray-800">
+          <summary className="cursor-pointer px-4 py-3 font-semibold">{t(locale, 'home.aboutTitle')} &amp; {t(locale, 'home.faqTitle')}</summary>
+          <div className="px-4 pb-4 space-y-8">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
@@ -126,6 +129,9 @@ export default async function Home() {
             .
           </p>
         </div>
+
+          </div>
+        </details>
 
         {stationIndex.length > 0 && (
           <div className="border-t border-gray-200 dark:border-gray-800 pt-6">
