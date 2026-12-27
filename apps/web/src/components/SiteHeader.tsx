@@ -8,12 +8,21 @@ import { deviceFetch } from '@/utils/device';
 import { useLocale, LOCALES, LOCALE_NAMES } from '@/components/LocaleContext';
 import { useA11y } from '@/components/A11yContext';
 
-const links = [
+const primaryLinks = [
   { href: '/radio', key: 'nav.radio' },
-  { href: '/videos', key: 'nav.videos' },
-  { href: '/genre', key: 'nav.genres' },
   { href: '/stories', key: 'nav.stories' },
+  { href: '/podcasts', key: 'nav.podcasts' },
+  { href: '/videos', key: 'nav.videos' },
   { href: '/about', key: 'nav.about' },
+] as const;
+
+const moreLinks = [
+  { href: '/browse', key: 'nav.browse' },
+  { href: '/genre', key: 'nav.genres' },
+  { href: '/language', key: 'nav.languages' },
+  { href: '/favourites', key: 'nav.favourites' },
+  { href: '/library', key: 'nav.library' },
+  { href: '/search', key: 'nav.search' },
 ] as const;
 
 type Theme = 'light' | 'dark' | 'system';
@@ -48,17 +57,28 @@ export default function SiteHeader() {
     },
   });
 
-  const chooseTheme = (t: Theme) => {
-    setTheme(t);
-    applyTheme(t);
+  const chooseTheme = (next: Theme) => {
+    setTheme(next);
+    applyTheme(next);
   };
 
   return (
     <header className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-      <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-        <Link href="/" className="font-bold text-lg text-indigo-600 dark:text-indigo-400">
+      <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+        <Link href="/" className="font-bold text-lg text-indigo-600 dark:text-indigo-400 shrink-0">
           Lingua Audio
         </Link>
+        <nav aria-label={t('nav.mainMenu')} className="hidden md:flex items-center gap-1">
+          {primaryLinks.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="px-3 py-2 rounded text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+            >
+              {t(l.key)}
+            </Link>
+          ))}
+        </nav>
         <button
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
@@ -75,7 +95,19 @@ export default function SiteHeader() {
           className="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900"
         >
           <div className="max-w-5xl mx-auto px-4 py-3 grid grid-cols-2 sm:grid-cols-3 gap-1">
-            {links.map((l) => (
+            <div className="contents md:hidden">
+              {primaryLinks.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="px-3 py-3 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-sm"
+                >
+                  {t(l.key)}
+                </Link>
+              ))}
+            </div>
+            {moreLinks.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
@@ -85,11 +117,6 @@ export default function SiteHeader() {
                 {t(l.key)}
               </Link>
             ))}
-            {open && (
-              <div className="px-3 py-3 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-sm">
-                {t('nav.more')}
-              </div>
-            )}
           </div>
           <div className="max-w-5xl mx-auto px-4 pb-4 flex flex-wrap items-center gap-2">
             <span className="text-sm text-gray-500 dark:text-gray-400 mr-1">{t('nav.theme')}:</span>

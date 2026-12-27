@@ -61,6 +61,7 @@ const footerLinks = [
   ['/language', 'footer.radioByLanguage'],
   ['/stories', 'nav.stories'],
   ['/podcasts', 'nav.podcasts'],
+  ['/videos', 'nav.videos'],
   ['/kindness', 'nav.kindness'],
   ['/library', 'nav.library'],
   ['/faq', 'nav.faq'],

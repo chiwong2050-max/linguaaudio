@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import SearchBox, { StationCardView, chipColor } from '@/components/StationCard';
 import { useLocale } from '@/components/LocaleContext';
-import { BookOpen, Mic, Heart } from 'lucide-react';
+import { BookOpen, Mic, Heart, PlayCircle } from 'lucide-react';
 
 type Taxon = { code?: string; name: string; tag?: string; station_count: number };
 type GenreTaxon = { tag: string; station_count: number };
@@ -168,23 +168,33 @@ export default function HomeClient({
         </Link>
       </section>
 
-      <section className="grid sm:grid-cols-2 gap-4">
-        <Link
-          href="/stories"
-          className="border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:bg-gray-50 dark:hover:bg-gray-900"
-        >
-          <BookOpen className="text-indigo-600 dark:text-indigo-400 mb-2" aria-hidden />
-          <h2 className="font-semibold text-lg">{t('home.storiesCardTitle')}</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{t('home.storiesCardText')}</p>
-        </Link>
-        <Link
-          href="/podcasts"
-          className="border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:bg-gray-50 dark:hover:bg-gray-900"
-        >
-          <Mic className="text-indigo-600 dark:text-indigo-400 mb-2" aria-hidden />
-          <h2 className="font-semibold text-lg">{t('home.podcastsCardTitle')}</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{t('home.podcastsCardText')}</p>
-        </Link>
+      <section>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Link
+            href="/stories"
+            className="border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:bg-gray-50 dark:hover:bg-gray-900"
+          >
+            <BookOpen className="text-indigo-600 dark:text-indigo-400 mb-2" aria-hidden />
+            <h2 className="font-semibold text-lg">{t('home.storiesCardTitle')}</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('home.storiesCardText')}</p>
+          </Link>
+          <Link
+            href="/podcasts"
+            className="border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:bg-gray-50 dark:hover:bg-gray-900"
+          >
+            <Mic className="text-indigo-600 dark:text-indigo-400 mb-2" aria-hidden />
+            <h2 className="font-semibold text-lg">{t('home.podcastsCardTitle')}</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('home.podcastsCardText')}</p>
+          </Link>
+          <Link
+            href="/videos"
+            className="border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:bg-gray-50 dark:hover:bg-gray-900"
+          >
+            <PlayCircle className="text-indigo-600 dark:text-indigo-400 mb-2" aria-hidden />
+            <h2 className="font-semibold text-lg">{t('home.videosTileTitle')}</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('home.videosTileText')}</p>
+          </Link>
+        </div>
       </section>
 
       <section className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 p-5">
@@ -197,28 +207,6 @@ export default function HomeClient({
           className="text-sm underline text-indigo-600 dark:text-indigo-400 mt-2 inline-block"
         >
           {t('home.visitKindness')}
-        </Link>
-      </section>
-
-      <section className="grid sm:grid-cols-2 gap-4">
-        <Link
-          href="/videos"
-          className="border border-gray-200 dark:border-gray-800 rounded-xl p-4 hover:bg-gray-50 dark:hover:bg-gray-900"
-        >
-          <video className="h-12 w-auto text-indigo-600 dark:text-indigo-400 mb-2" aria-hidden />
-          <h2 className="font-semibold text-lg">{t('home.videosTileTitle')}</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{t('home.videosTileText')}</p>
-        </Link>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{t('home.videosTitle')}</h2>
-        <p className="text-gray-600 dark:text-gray-400">{t('home.videosBody')}</p>
-        <Link
-          href="/videos"
-          className="inline-flex items-center gap-1 rounded border border-indigo-600 text-indigo-600 dark:text-indigo-400 px-3 py-1 text-sm hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-400 dark:hover:text-white"
-        >
-          {t('home.videosLink')}
         </Link>
       </section>
     </div>

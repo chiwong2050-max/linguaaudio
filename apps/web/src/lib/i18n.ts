@@ -134,6 +134,8 @@ const en: Dict = {
   'common.popular': 'Most popular',
   'common.report': 'Report a problem',
   'nav.browse': 'Browse',
+  'nav.videos': 'Videos',
+  'nav.search': 'Search',
   'nav.mainMenu': 'Main menu',
   'a11y.title': 'Accessibility',
   'a11y.highContrast': 'High contrast',
